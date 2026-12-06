@@ -1,0 +1,233 @@
+openapi: 3.1.0
+info:
+  title: Global Internet Path Health Observatory Local API
+  version: 0.1.0
+  description: Read-only API for precomputed local analytical artifacts. This service binds to loopback by default and has no authentication.
+servers:
+  - url: http://127.0.0.1:8787
+    description: Local development server
+paths:
+  /health:
+    get:
+      summary: Check API process health
+      responses:
+        "200":
+          description: The process is serving requests.
+  /api/v1/overview:
+    get:
+      summary: Retrieve the latest latency analysis report
+      responses:
+        "200": { description: Analysis report and metadata envelope }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/latency/options:
+    get:
+      summary: List measurement points and destinations in the local daily snapshot
+      responses:
+        "200": { description: Bounded source and destination options }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/latency:
+    get:
+      summary: Query daily latency aggregates for a selected measurement point
+      parameters:
+        - {
+            in: query,
+            name: probe_id,
+            required: true,
+            schema: { type: string },
+          }
+        - {
+            in: query,
+            name: target_country,
+            schema: { type: string, minLength: 2, maxLength: 2 },
+          }
+        - { in: query, name: target, schema: { type: string } }
+        - { in: query, name: date_from, schema: { type: string, format: date } }
+        - { in: query, name: date_to, schema: { type: string, format: date } }
+        - {
+            in: query,
+            name: metric,
+            schema: { type: string, enum: [median, p90, minimum, hops] },
+          }
+        - {
+            in: query,
+            name: limit,
+            schema: { type: integer, minimum: 1, maximum: 1000, default: 400 },
+          }
+      responses:
+        "200": { description: UTC-day time series and data-scope warning }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/coverage:
+    get:
+      summary: Retrieve the latest coverage and distribution report
+      responses:
+        "200": { description: Coverage report and metadata envelope }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/map/coverage:
+    get:
+      summary: Retrieve country-level measurement-point coverage
+      responses:
+        "200":
+          { description: Country coverage and geographic limitation warning }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/compare/sources:
+    get:
+      summary: Retrieve the latest GeoCables and RIPE Atlas cohort comparison
+      responses:
+        "200": { description: Comparison report and non-pairing warning }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/anomalies:
+    get:
+      summary: List statistical anomaly candidates
+      parameters:
+        [
+          { $ref: "#/components/parameters/Limit" },
+          { $ref: "#/components/parameters/Cursor" },
+          { $ref: "#/components/parameters/DateFrom" },
+          { $ref: "#/components/parameters/DateTo" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
+      responses:
+        "200": { $ref: "#/components/responses/Paged" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/incidents:
+    get:
+      summary: List persistent incident candidates
+      parameters:
+        [
+          { $ref: "#/components/parameters/Limit" },
+          { $ref: "#/components/parameters/Cursor" },
+          { $ref: "#/components/parameters/DateFrom" },
+          { $ref: "#/components/parameters/DateTo" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
+      responses:
+        "200": { $ref: "#/components/responses/Paged" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths:
+    get:
+      summary: Retrieve the latest traceroute path-analysis report
+      responses:
+        "200": { description: Path-analysis report and metadata envelope }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/changes:
+    get:
+      summary: List adjacent-trace path-change candidates
+      parameters:
+        [
+          { $ref: "#/components/parameters/Limit" },
+          { $ref: "#/components/parameters/Cursor" },
+          { $ref: "#/components/parameters/DateFrom" },
+          { $ref: "#/components/parameters/DateTo" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
+      responses:
+        "200": { $ref: "#/components/responses/Paged" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/route-events:
+    get:
+      summary: List upstream GeoCables route events
+      parameters:
+        [
+          { $ref: "#/components/parameters/Limit" },
+          { $ref: "#/components/parameters/Cursor" },
+          { $ref: "#/components/parameters/DateFrom" },
+          { $ref: "#/components/parameters/DateTo" },
+          { $ref: "#/components/parameters/Sort" },
+        ]
+      responses:
+        "200": { $ref: "#/components/responses/Paged" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "503": { description: No route-event snapshot is available }
+  /api/v1/sources:
+    get:
+      summary: Report local source artifact availability
+      responses:
+        "200": { description: Source registry status }
+  /api/v1/data-quality:
+    get:
+      summary: Retrieve coverage and data-quality summaries
+      responses:
+        "200": { description: Data-quality report and metric-scope warnings }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/pipeline/status:
+    get:
+      summary: Report generated analysis-artifact availability
+      responses:
+        "200": { description: Local processing artifact status }
+  /api/v1/methodology:
+    get:
+      summary: Retrieve concise analysis definitions and limits
+      responses:
+        "200": { description: Method summaries and data limitations }
+  /api/v1/research/evaluation:
+    get:
+      summary: Retrieve the latest synthetic detector evaluation
+      responses:
+        "200":
+          { description: Synthetic injection results and evaluation caveats }
+        "503": { $ref: "#/components/responses/Unavailable" }
+components:
+  parameters:
+    Limit:
+      in: query
+      name: limit
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    Cursor:
+      in: query
+      name: cursor
+      schema: { type: string }
+    DateFrom:
+      in: query
+      name: date_from
+      schema: { type: string, format: date }
+    DateTo:
+      in: query
+      name: date_to
+      schema: { type: string, format: date }
+    Sort:
+      in: query
+      name: sort
+      schema: { type: string, enum: [date_asc, date_desc], default: date_desc }
+  responses:
+    Paged:
+      description: Bounded result page
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Envelope" }
+    BadRequest:
+      description: Query parameter validation error
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unavailable:
+      description: The requested generated artifact is not available
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Envelope:
+      type: object
+      required: [data]
+      properties:
+        data: {}
+        snapshot_id: { type: string }
+        generated_at_utc: { type: string, format: date-time }
+        observation_range: { type: object, additionalProperties: true }
+        sources: { type: array, items: { type: string } }
+        sample_count: { type: integer, minimum: 0 }
+        coverage: {}
+        warnings: { type: array, items: { type: string } }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }

@@ -1,46 +1,27 @@
-## Contributing
+# Contributing
 
-We welcome contributions of all kinds to improve this project! Here's how you can get involved:
+Thank you for considering a contribution to the Global Internet Path Health Observatory.
 
-1. **Fork the Repository**: Start by forking the repository to your GitHub account.
+## Before you begin
 
-2. **Clone Your Fork**: Clone the forked repository to your local machine:
+Review the documentation and open issues to understand the current project scope. For substantial changes, open an issue first so the approach and data requirements can be discussed. Do not include credentials, private probe information, or data that cannot be redistributed.
 
-   ```bash
-   git clone <repo_url>
-   cd repo_dir
-   ```
+## Development
 
-3. **Create a Branch**: Create a new branch for your feature or bug fix:
+The dashboard is in `web/` and uses pnpm:
 
-   ```bash
-   git checkout -b feature-name
-   ```
+```sh
+cd web
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-4. **Make Changes**: Make your changes to the codebase. Be sure to follow existing code style and conventions.
+Use the package manager to update dependencies and commit the resulting lockfile. Keep changes focused and document any new environment variables in `.env.example`. Never commit real tokens, credentials, private keys, or local environment files. Keep the 5 GB raw archive limit and the source-specific data contracts intact.
 
-5. **Commit Changes**: Commit your changes with a clear and descriptive message:
+## Pull requests
 
-   ```bash
-   git commit -m "Add detailed description of the changes"
-   ```
+Pull requests should explain the problem, the approach, and any limitations. Include screenshots for visual changes and describe the checks run. Add or update tests when implementing behavior. Do not claim data ingestion, deployment, or analytical validation unless it has actually been performed.
 
-6. **Push Changes**: Push your changes to your fork:
+## Community standards
 
-   ```bash
-   git push origin feature-name
-   ```
-
-7. **Submit a Pull Request**: Open a pull request from your branch to the main repository's branch. Include a detailed description of your changes and the problem they solve.
-
-8. **Review and Feedback**: Participate in the review process. Make any requested changes, and your contribution will be merged!
-
-### Guidelines
-
-- Ensure your code follows the existing style and conventions.
-- Include tests for any new functionality or bug fixes.
-- Write clear, concise commit messages and pull request descriptions.
-
-### Issues
-
-Feel free to report bugs or suggest enhancements by creating an issue. Be sure to include detailed information about the problem and, if possible, steps to reproduce it.
+Participation is governed by the [`Code of Conduct`](CODE_OF_CONDUCT.md). Bug reports and feature requests should include reproducible steps, expected behavior, and relevant logs with sensitive values removed.
