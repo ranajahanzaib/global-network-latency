@@ -3,6 +3,7 @@
 # Dependencies
 node_modules
 test/node_modules
+.pnpm-store
 .pnp
 .pnp.js
 
@@ -22,6 +23,8 @@ dist
 .next
 target
 .out
+data/
+/web/AGENTS.md
 
 # Editors
 **/.idea
@@ -72,5 +75,8 @@ yarn-error.log*
 
 # Python
 venv
+.venv
+__pycache__/
+*.py[cod]
 
 PLAN.md
