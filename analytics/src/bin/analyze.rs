@@ -32,6 +32,7 @@ struct Report {
     incident_config: IncidentConfigOutput,
     incidents: Vec<IncidentEvidence>,
     suspected_incidents: Vec<IncidentEvidence>,
+    advanced_detectors: analytics::advanced::AdvancedReport,
 }
 
 fn main() {
@@ -130,6 +131,7 @@ fn run() -> Result<(), Box<dyn Error>> {
     };
     let (mut summary, anomalies, baseline_evidence) =
         analyze_with_baselines(&observations, config, baseline_config);
+    let advanced_detectors = analytics::advanced::detect(&observations, &anomalies);
     let change_point_config = ChangePointConfig::default();
     let change_points = detect_change_points(&observations, change_point_config);
     summary.change_points = change_points.len();
@@ -146,7 +148,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         .count();
     let generated = OffsetDateTime::now_utc().format(&Rfc3339)?;
     let report = Report {
-        schema_version: 5,
+        schema_version: 6,
         generated_at_utc: generated,
         source_file: input
             .file_name()
@@ -165,6 +167,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         incident_config: incident_config.into(),
         incidents,
         suspected_incidents,
+        advanced_detectors,
     };
     atomic_json(&output, &report)?;
     println!(

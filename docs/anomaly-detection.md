@@ -25,6 +25,10 @@ The Rust report also runs a two-sided CUSUM over each path's daily median series
 
 This is retrospective detection: the report uses the five post-signal observations to confirm and size a candidate. `detection_date_utc` is the first CUSUM threshold crossing, while `confirmation_start_utc` and `confirmation_end_utc` identify the later evidence window. Missing, under-sampled, or non-consecutive daily observations split the series. The output is a level-shift candidate, not a live alert or a probability that a network incident occurred.
 
+## Additional detectors
+
+The report also includes [Page-Hinkley, PELT, tail, hop, coverage, and cluster evidence](statistical-detectors.md).
+
 ## Evidence and interpretation
 
 Every output candidate includes the current aggregate, baseline median and MAD, robust score where defined, relative increase where defined, number of baseline observations, source sample counts, P90 when available, average hops, recheck state, and run classification. Thresholds are explicit configuration values in the report.
