@@ -1,4 +1,4 @@
-.PHONY: setup dev dev-api api ingest ingest-ripe normalize analytics paths inspect compare-sources parquet evaluate evaluate-snapshot build lint test
+.PHONY: setup backfill deploy dev dev-api api ingest ingest-ripe normalize analytics paths inspect compare-sources parquet evaluate evaluate-snapshot build lint test
 DATASET ?= daily
 INPUT ?=
 OUTPUT ?= data/analysis/report.json
@@ -13,8 +13,7 @@ GEO_INPUT ?=
 RIPE_INPUT ?=
 
 setup:
-	cd web && pnpm install --frozen-lockfile
-	uv sync --project research
+	DATA_DIR="$(DATA_DIR)" ./scripts/bootstrap.sh
 
 dev:
 	cd web && pnpm dev
@@ -32,6 +31,10 @@ ingest-ripe:
 	@test -n "$(RIPE_MEASUREMENT_ID)" || (echo "Set RIPE_MEASUREMENT_ID to an existing public measurement ID"; exit 2)
 	@test -n "$(RIPE_START)" -a -n "$(RIPE_STOP)" || (echo "Set RIPE_START and RIPE_STOP to a maximum 7-day RFC3339 or Unix window"; exit 2)
 	go run ./cmd/ripe-collect -kind $(RIPE_KIND) -measurement-id $(RIPE_MEASUREMENT_ID) -start "$(RIPE_START)" -stop "$(RIPE_STOP)"
+
+backfill:
+	@test -n "$(INPUT)" || (echo "Set INPUT to an existing raw GeoCables CSV snapshot"; exit 2)
+	$(MAKE) normalize DATASET="$(DATASET)" INPUT="$(INPUT)"
 
 normalize:
 	@test -n "$(INPUT)" || (echo "Set INPUT to an existing raw CSV snapshot"; exit 2)
@@ -64,6 +67,9 @@ evaluate:
 evaluate-snapshot:
 	@test -n "$(INPUT)" || (echo "Set INPUT to a normalized daily-latency CSV"; exit 2)
 	uv run --project research python research/evaluate_detectors.py "$(INPUT)" data/analysis/detector-evaluation.json
+
+deploy:
+	cd web && pnpm build && pnpm start --hostname 127.0.0.1
 
 build:
 	cd web && pnpm build

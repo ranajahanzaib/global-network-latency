@@ -17,7 +17,7 @@ Start the web application with `make dev`. To use the optional local API, run `m
 
 ## Code release and rollback
 
-There is no deploy command or automatic code rollback today. For a future hosted release, deploy only a reviewed commit whose required CI and build checks passed, record the commit SHA, and retain the prior known-good release. Roll back by redeploying that exact prior commit through the hosting provider's release mechanism. Do not rewrite shared Git history to undo a deployment; use a reviewed revert commit when the repository history itself needs correction. After rollback, verify the deployed revision and the application's health using the hosting provider's actual checks. These are release procedures to implement for a hosting target, not currently executable repository commands.
+The local `make deploy` command builds and starts the web application on loopback. There is no hosted deploy command or automatic code rollback today. For a future hosted release, deploy only a reviewed commit whose required CI and build checks passed, record the commit SHA, and retain the prior known-good release. Roll back by redeploying that exact prior commit through the hosting provider's release mechanism. Do not rewrite shared Git history to undo a deployment; use a reviewed revert commit when the repository history itself needs correction. After rollback, verify the deployed revision and the application's health using the hosting provider's actual checks. These are release procedures to implement for a hosting target, not currently executable repository commands.
 
 ## Analytical snapshot rollback
 
