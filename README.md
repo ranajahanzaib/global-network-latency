@@ -42,7 +42,9 @@ For observed exit-network rankings, diversity, concentration and date-range comp
 ## Run the web application
 
 ```sh
-cd web
+cd packages/contracts
+pnpm install --frozen-lockfile
+cd ../../web
 pnpm install --frozen-lockfile
 pnpm dev
 ```

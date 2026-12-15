@@ -22,6 +22,26 @@ func request(handler http.Handler, path, authorization string) *httptest.Respons
 	return w
 }
 
+func TestUnsupportedMethodsReturnContractError(t *testing.T) {
+	w := httptest.NewRecorder()
+	New(t.TempDir()).ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/api/v1/overview", nil))
+	var body struct {
+		Error apiError `json:"error"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || w.Code != http.StatusMethodNotAllowed || body.Error.Code != "method_not_allowed" || w.Header().Get("Allow") != "GET, HEAD" {
+		t.Fatalf("unexpected method response: %d %s", w.Code, w.Body.String())
+	}
+}
+
+func TestReportTimestampIsNormalizedToUTC(t *testing.T) {
+	if got := utcTimestamp("2026-12-05T06:54:33.771248+00:00"); got != "2026-12-05T06:54:33.771248Z" {
+		t.Fatalf("unexpected UTC timestamp %q", got)
+	}
+	if got := utcTimestamp("invalid"); got != "invalid" {
+		t.Fatalf("invalid timestamp should remain available for validation, got %q", got)
+	}
+}
+
 func TestOperationalAccessFailsClosedAndIsNeverCached(t *testing.T) {
 	path := "/api/v1/pipeline/status"
 	if w := request(New(t.TempDir()), path, "Bearer secret"); w.Code != http.StatusServiceUnavailable {
@@ -37,6 +57,16 @@ func TestOperationalAccessFailsClosedAndIsNeverCached(t *testing.T) {
 	w := request(h, path, "Bearer secret")
 	if w.Code != http.StatusOK || w.Header().Get("Cache-Control") != "no-store" {
 		t.Fatalf("authorized: %d %v", w.Code, w.Header())
+	}
+}
+
+func TestInvalidReportIsNotServed(t *testing.T) {
+	root := t.TempDir()
+	writeFixture(t, root, "20260101.json", `{"summary":{"observations_read":"invalid"}}`)
+	w := request(New(root), "/api/v1/overview", "")
+	if w.Code != http.StatusInternalServerError || !strings.Contains(w.Body.String(), "contract_violation") ||
+		w.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("invalid report escaped validation: %d %s", w.Code, w.Body.String())
 	}
 }
 
@@ -66,7 +96,7 @@ func TestRateLimitRefillAndHealthExemption(t *testing.T) {
 
 func TestCursorBindsQueryAndSnapshot(t *testing.T) {
 	root := t.TempDir()
-	fixture := `{"anomalies":[{"observation_date_utc":"2026-01-01","id":"a"},{"observation_date_utc":"2026-01-02","id":"b"},{"observation_date_utc":"2026-01-03","id":"c"}]}`
+	fixture := `{"anomalies":[{"observation_date_utc":"2026-01-01","id":"a","path_id":"p|target|US","probe_id":"p","target":"target","target_country":"US","current_median_rtt_ms":100,"baseline_median_rtt_ms":40,"baseline_mad_ms":0,"robust_z_score":null,"relative_increase":2.5,"historical_points":5,"current_samples":10,"prior_samples":50,"p90_rtt_ms":null,"average_hops":null,"target_recheck":false,"consecutive_anomalous_observations":1,"classification":"transient"},{"observation_date_utc":"2026-01-02","id":"b","path_id":"p|target|US","probe_id":"p","target":"target","target_country":"US","current_median_rtt_ms":100,"baseline_median_rtt_ms":40,"baseline_mad_ms":0,"robust_z_score":null,"relative_increase":2.5,"historical_points":5,"current_samples":10,"prior_samples":50,"p90_rtt_ms":null,"average_hops":null,"target_recheck":false,"consecutive_anomalous_observations":1,"classification":"transient"},{"observation_date_utc":"2026-01-03","id":"c","path_id":"p|target|US","probe_id":"p","target":"target","target_country":"US","current_median_rtt_ms":100,"baseline_median_rtt_ms":40,"baseline_mad_ms":0,"robust_z_score":null,"relative_increase":2.5,"historical_points":5,"current_samples":10,"prior_samples":50,"p90_rtt_ms":null,"average_hops":null,"target_recheck":false,"consecutive_anomalous_observations":1,"classification":"transient"}]}`
 	writeFixture(t, root, "20260103.json", fixture)
 	h := New(root)
 	path := "/api/v1/anomalies?limit=1"

@@ -1,31 +1,12 @@
+import { parseApiResponse, type ApiLatency, type ApiLatencyOptions } from "@observatory/contracts";
 import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
-type ProbeOption = { id: string; country: string };
-type Options = {
-  probes: ProbeOption[];
-  target_countries: string[];
-  targets: string[];
-};
-type Metric = "median" | "p90" | "minimum" | "hops";
-type Point = {
-  date_utc: string;
-  median_rtt_ms: number;
-  p90_rtt_ms: number | null;
-  minimum_rtt_ms: number | null;
-  average_hops: number | null;
-  path_count: number;
-  sample_count: number;
-};
-type Series = {
-  probe_id: string;
-  probe_country: string;
-  target_country: string;
-  metric: Metric;
-  points: Point[];
-  aggregation: string;
-};
+type Options = ApiLatencyOptions["data"];
+type Series = ApiLatency["data"];
+type Metric = Series["metric"];
+type Point = Series["points"][number];
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const metrics: { id: Metric; label: string; heading: string }[] = [
@@ -47,7 +28,7 @@ async function fetchAPI<T>(endpoint: string): Promise<T | null> {
     cache: "no-store",
   });
   if (!response.ok) return null;
-  const body = (await response.json()) as { data: T };
+  const body = parseApiResponse<T>(endpoint, await response.json());
   return body.data;
 }
 

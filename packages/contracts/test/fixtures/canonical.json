@@ -1,0 +1,221 @@
+{
+  "MeasurementSource": {
+    "id": "source",
+    "provider": "GeoCables",
+    "dataset": "daily",
+    "attribution": "GeoCables",
+    "terms_url": null
+  },
+  "SourceSnapshot": {
+    "id": "snapshot",
+    "source_id": "source",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "fetched_at_utc": "2026-01-01T00:00:00Z",
+    "observation_from_utc": "2026-01-01T00:00:00Z",
+    "observation_to_utc": "2026-01-01T00:00:00Z",
+    "bytes": 100
+  },
+  "MeasurementPoint": {
+    "id": "probe",
+    "source_id": "source",
+    "source_identity": "p1",
+    "country": "DE",
+    "latitude": null,
+    "longitude": null,
+    "location_provenance": null
+  },
+  "Destination": {
+    "id": "dest",
+    "source_id": "source",
+    "source_identity": "target",
+    "label": "target",
+    "country": "US",
+    "address": null
+  },
+  "NetworkPath": {
+    "id": "path",
+    "source_id": "source",
+    "measurement_point_id": "probe",
+    "destination_id": "dest",
+    "direction": "outbound",
+    "address_family": null,
+    "method": "daily"
+  },
+  "LatencyObservation": {
+    "id": "observation",
+    "source_snapshot_id": "snapshot",
+    "path_id": "path",
+    "observed_at_utc": "2026-01-01T00:00:00Z",
+    "samples": 10,
+    "rtt_ms": 40,
+    "sent": null,
+    "received": null
+  },
+  "LatencyAggregate": {
+    "id": "aggregate",
+    "source_snapshot_id": "snapshot",
+    "path_id": "path",
+    "bucket_start_utc": "2026-01-01T00:00:00Z",
+    "bucket_end_utc": "2026-01-02T00:00:00Z",
+    "granularity": "day",
+    "samples": 10,
+    "median_rtt_ms": 40,
+    "p90_rtt_ms": null,
+    "minimum_rtt_ms": null,
+    "average_hops": null
+  },
+  "Traceroute": {
+    "id": "trace",
+    "source_snapshot_id": "snapshot",
+    "path_id": "path",
+    "observed_at_utc": "2026-01-01T00:00:00Z",
+    "measurement_id": "123",
+    "destination_reached": null
+  },
+  "TracerouteHop": {
+    "id": "hop",
+    "source_snapshot_id": "snapshot",
+    "traceroute_id": "trace",
+    "position": 1,
+    "address": null,
+    "asn": null,
+    "rtt_ms": null,
+    "timeout": true,
+    "late": false,
+    "errors": []
+  },
+  "AutonomousSystem": {
+    "id": "asn",
+    "asn": 64500,
+    "name": null,
+    "metadata_source": "source",
+    "observed_at_utc": null
+  },
+  "ExitNetworkObservation": {
+    "id": "exit",
+    "source_snapshot_id": "snapshot",
+    "measurement_point_id": "probe",
+    "observed_at_utc": "2026-01-01T00:00:00Z",
+    "asn": null,
+    "network_name": null,
+    "traces": 10,
+    "share_pct": null
+  },
+  "PathFingerprint": {
+    "id": "fingerprint",
+    "source_snapshot_id": "snapshot",
+    "path_id": "path",
+    "traceroute_id": "trace",
+    "level": "ip",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "canonical": "?",
+    "hop_count": 1
+  },
+  "PathChange": {
+    "id": "change",
+    "source_snapshot_id": "snapshot",
+    "path_id": "path",
+    "before_fingerprint_id": "fingerprint",
+    "after_fingerprint_id": "fingerprint2",
+    "detected_at_utc": "2026-01-01T00:00:00Z",
+    "classification": "candidate",
+    "similarity": null
+  },
+  "BaselineStatistic": {
+    "id": "baseline",
+    "source_snapshot_id": "snapshot",
+    "path_id": "path",
+    "as_of_utc": "2026-01-02T00:00:00Z",
+    "window_start_utc": "2026-01-01T00:00:00Z",
+    "window_end_utc": "2026-01-02T00:00:00Z",
+    "points": 5,
+    "median_ms": 40,
+    "mad_ms": 1,
+    "lower_ms": null,
+    "upper_ms": null
+  },
+  "DetectedAnomaly": {
+    "id": "anomaly",
+    "source_snapshot_id": "snapshot",
+    "path_id": "path",
+    "baseline_id": "baseline",
+    "observed_at_utc": "2026-01-02T00:00:00Z",
+    "kind": "latency",
+    "value": 80,
+    "score": null
+  },
+  "UpstreamEvent": {
+    "id": "event",
+    "source_snapshot_id": "snapshot",
+    "source_id": "source",
+    "reported_at_utc": "2026-01-01T00:00:00Z",
+    "event_type": "spike",
+    "severity": null,
+    "description": null,
+    "path_id": null
+  },
+  "Incident": {
+    "id": "incident",
+    "source_snapshot_id": "snapshot",
+    "start_utc": "2026-01-01T00:00:00Z",
+    "end_utc": null,
+    "state": "suspected",
+    "path_ids": [
+      "path"
+    ]
+  },
+  "IncidentEvidence": {
+    "id": "evidence",
+    "source_snapshot_id": "snapshot",
+    "incident_id": "incident",
+    "anomaly_id": "anomaly",
+    "path_change_id": null,
+    "observed_at_utc": "2026-01-01T00:00:00Z",
+    "description": "Elevated RTT"
+  },
+  "RecoveryEvent": {
+    "id": "recovery",
+    "source_snapshot_id": "snapshot",
+    "incident_id": "incident",
+    "start_utc": "2026-01-02T00:00:00Z",
+    "confirmed_at_utc": null,
+    "evidence_ids": [
+      "evidence"
+    ]
+  },
+  "CrossSourceMatch": {
+    "id": "match",
+    "source_snapshot_id": "snapshot",
+    "left_observation_id": "observation",
+    "right_observation_id": "other",
+    "scope": "country_day",
+    "comparable": false,
+    "limitations": [
+      "Different probes"
+    ]
+  },
+  "PipelineRun": {
+    "id": "run",
+    "source_id": "source",
+    "started_at_utc": "2026-01-01T00:00:00Z",
+    "finished_at_utc": "2026-01-02T00:00:00Z",
+    "status": "succeeded",
+    "output_snapshot_ids": [
+      "snapshot"
+    ]
+  },
+  "DataQualityReport": {
+    "id": "quality",
+    "source_snapshot_id": "snapshot",
+    "generated_at_utc": "2026-01-01T00:00:00Z",
+    "rows_read": 10,
+    "rows_rejected": 0,
+    "checks": [
+      {
+        "name": "counts",
+        "status": "pass",
+        "count": 10
+      }
+    ]
+  }
+}

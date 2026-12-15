@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -19,6 +20,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/ranajahanzaib/global-network-latency/packages/contracts"
 )
 
 const maxArtifactBytes = 50_000_000
@@ -97,7 +100,7 @@ func (s *Server) overview(w http.ResponseWriter, r *http.Request) {
 	data := object(value)
 	summary := object(data["summary"])
 	count := number(summary["observations_read"])
-	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: stringValue(data["generated_at_utc"]), ObservationRange: map[string]any{"from": summary["observation_from_utc"], "to": summary["observation_to_utc"]}, Sources: []string{"GeoCables"}, SampleCount: &count, Warnings: []string{"GeoCables records are daily aggregates; statistical candidates do not establish a cause."}})
+	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), ObservationRange: map[string]any{"from": summary["observation_from_utc"], "to": summary["observation_to_utc"]}, Sources: []string{"GeoCables"}, SampleCount: &count, Warnings: []string{"GeoCables records are daily aggregates; statistical candidates do not establish a cause."}})
 }
 
 func (s *Server) coverage(w http.ResponseWriter, r *http.Request) {
@@ -109,7 +112,7 @@ func (s *Server) coverage(w http.ResponseWriter, r *http.Request) {
 	data := object(value)
 	summary := object(data["summary"])
 	count := number(summary["measurement_points"])
-	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: stringValue(data["generated_at_utc"]), Sources: []string{"GeoCables"}, SampleCount: &count})
+	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), Sources: []string{"GeoCables"}, SampleCount: &count})
 }
 
 func (s *Server) mapCoverage(w http.ResponseWriter, r *http.Request) {
@@ -120,7 +123,7 @@ func (s *Server) mapCoverage(w http.ResponseWriter, r *http.Request) {
 	}
 	data := object(value)
 	countries, _ := data["probe_country_coverage"].([]any)
-	writeJSON(w, r, http.StatusOK, envelope{Data: countries, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: stringValue(data["generated_at_utc"]), Sources: []string{"GeoCables"}, Warnings: []string{"Coverage is country-level; probe coordinates and physical paths are not available."}})
+	writeJSON(w, r, http.StatusOK, envelope{Data: countries, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), Sources: []string{"GeoCables"}, Warnings: []string{"Coverage is country-level; probe coordinates and physical paths are not available."}})
 }
 
 func (s *Server) sourceComparison(w http.ResponseWriter, r *http.Request) {
@@ -132,7 +135,7 @@ func (s *Server) sourceComparison(w http.ResponseWriter, r *http.Request) {
 	data := object(value)
 	comparisons, _ := data["comparisons"].([]any)
 	count := len(comparisons)
-	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: "cross-source-comparison", GeneratedAtUTC: stringValue(data["generated_at_utc"]), Sources: []string{"GeoCables", "RIPE Atlas"}, SampleCount: &count, Warnings: []string{"Country/day cohorts are not paired by probe, endpoint, or path; differences are descriptive."}})
+	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: "cross-source-comparison", GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), Sources: []string{"GeoCables", "RIPE Atlas"}, SampleCount: &count, Warnings: []string{"Country/day cohorts are not paired by probe, endpoint, or path; differences are descriptive."}})
 }
 
 func (s *Server) anomalies(w http.ResponseWriter, r *http.Request) {
@@ -157,7 +160,7 @@ func (s *Server) listFromAnalysis(w http.ResponseWriter, r *http.Request, key, d
 		return
 	}
 	summary := object(data["summary"])
-	writeJSON(w, r, http.StatusOK, envelope{Data: page, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: stringValue(data["generated_at_utc"]), ObservationRange: map[string]any{"from": summary["observation_from_utc"], "to": summary["observation_to_utc"]}, Sources: []string{"GeoCables"}, SampleCount: intPointer(len(items)), Warnings: []string{"Anomaly and incident records are candidate evidence, not causal findings."}})
+	writeJSON(w, r, http.StatusOK, envelope{Data: page, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".json"), GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), ObservationRange: map[string]any{"from": summary["observation_from_utc"], "to": summary["observation_to_utc"]}, Sources: []string{"GeoCables"}, SampleCount: intPointer(len(items)), Warnings: []string{"Anomaly and incident records are candidate evidence, not causal findings."}})
 }
 
 func (s *Server) pathChanges(w http.ResponseWriter, r *http.Request) {
@@ -173,7 +176,7 @@ func (s *Server) pathChanges(w http.ResponseWriter, r *http.Request) {
 		writeAPIError(w, r, status, apiErr.Code, apiErr.Message)
 		return
 	}
-	writeJSON(w, r, http.StatusOK, envelope{Data: page, SnapshotID: "path-analysis", GeneratedAtUTC: stringValue(data["generated_at_utc"]), Sources: []string{"RIPE Atlas"}, SampleCount: intPointer(len(items)), Warnings: []string{"Path changes are fingerprints from adjacent traces and may reflect load balancing or missing responses."}})
+	writeJSON(w, r, http.StatusOK, envelope{Data: page, SnapshotID: "path-analysis", GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), Sources: []string{"RIPE Atlas"}, SampleCount: intPointer(len(items)), Warnings: []string{"Path changes are fingerprints from adjacent traces and may reflect load balancing or missing responses."}})
 }
 
 func (s *Server) pathReport(w http.ResponseWriter, r *http.Request) {
@@ -185,7 +188,7 @@ func (s *Server) pathReport(w http.ResponseWriter, r *http.Request) {
 	data := object(value)
 	summary := object(data["summary"])
 	count := number(summary["traces_read"])
-	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: "path-analysis", GeneratedAtUTC: stringValue(data["generated_at_utc"]), Sources: []string{"RIPE Atlas"}, SampleCount: &count})
+	writeJSON(w, r, http.StatusOK, envelope{Data: value, SnapshotID: "path-analysis", GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), Sources: []string{"RIPE Atlas"}, SampleCount: &count})
 }
 
 func (s *Server) routeEvents(w http.ResponseWriter, r *http.Request) {
@@ -227,7 +230,7 @@ func (s *Server) dataQuality(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	data := object(value)
-	writeJSON(w, r, http.StatusOK, envelope{Data: map[string]any{"summary": data["summary"], "daily_coverage": data["daily_coverage"], "quantile_scope": data["quantile_scope"]}, GeneratedAtUTC: stringValue(data["generated_at_utc"]), Sources: []string{"GeoCables"}, Warnings: []string{"Distribution quantiles summarize published daily medians and are not packet-level distributions."}})
+	writeJSON(w, r, http.StatusOK, envelope{Data: map[string]any{"summary": data["summary"], "daily_coverage": data["daily_coverage"], "quantile_scope": data["quantile_scope"]}, GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]), Sources: []string{"GeoCables"}, Warnings: []string{"Distribution quantiles summarize published daily medians and are not packet-level distributions."}})
 }
 
 func (s *Server) pipelineStatus(w http.ResponseWriter, r *http.Request) {
@@ -268,7 +271,7 @@ func (s *Server) researchEvaluation(w http.ResponseWriter, r *http.Request) {
 	data := object(value)
 	series := int(number(object(data["evaluation_design"])["eligible_path_series"]))
 	writeJSON(w, r, http.StatusOK, envelope{
-		Data: value, SnapshotID: "detector-evaluation", GeneratedAtUTC: stringValue(data["generated_at_utc"]),
+		Data: value, SnapshotID: "detector-evaluation", GeneratedAtUTC: utcTimestamp(data["generated_at_utc"]),
 		Sources: []string{"GeoCables"}, SampleCount: &series,
 		Warnings: []string{"Results describe deterministic synthetic injections only; real held-out observations have unknown labels and are not validation ground truth."},
 	})
@@ -461,6 +464,12 @@ func writeJSON(w http.ResponseWriter, r *http.Request, status int, value any) {
 		body = []byte(`{"error":{"code":"serialization_error","message":"The response could not be encoded."}}`)
 		status = http.StatusInternalServerError
 	}
+	name := contracts.ResponseContract(r.URL.Path, status)
+	if name == "" || contracts.Validate(name, body) != nil {
+		slog.Error("API response failed contract validation", "contract", name)
+		body = []byte(`{"error":{"code":"contract_violation","message":"The response could not be validated."}}`)
+		status = http.StatusInternalServerError
+	}
 	digest := sha256.Sum256(body)
 	etag := `"` + hex.EncodeToString(digest[:]) + `"`
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -534,6 +543,15 @@ func object(value any) map[string]any {
 		return result
 	}
 	return map[string]any{}
+}
+
+// utcTimestamp preserves invalid values for contract validation to reject.
+func utcTimestamp(value any) string {
+	raw := stringValue(value)
+	if parsed, err := time.Parse(time.RFC3339Nano, raw); err == nil {
+		return parsed.UTC().Format(time.RFC3339Nano)
+	}
+	return raw
 }
 
 func stringValue(value any) string {
