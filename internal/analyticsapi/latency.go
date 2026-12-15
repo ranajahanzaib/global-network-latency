@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -73,9 +74,14 @@ func (s *Server) latency(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusBadRequest, "probe_required", "Select a source measurement point using probe_id.")
 		return
 	}
-	from, to, status, apiErr := dateRange(r)
+	if country := r.URL.Query().Get("target_country"); country != "" &&
+		(len(country) != 2 || !isCountryCode(country)) {
+		writeError(w, r, http.StatusBadRequest, "invalid_target_country", "target_country must be a two-letter country code.")
+		return
+	}
+	_, _, apiErr := boundedRange(r.URL.Query(), time.Time{})
 	if apiErr != nil {
-		writeAPIError(w, r, status, apiErr.Code, apiErr.Message)
+		writeAPIError(w, r, http.StatusBadRequest, apiErr.Code, apiErr.Message)
 		return
 	}
 	limit := 400
@@ -102,8 +108,9 @@ func (s *Server) latency(w http.ResponseWriter, r *http.Request) {
 	}
 	grouped := map[string][]latencyRow{}
 	probeCountry := ""
+	var latest time.Time
 	for _, row := range rows {
-		if row.ProbeID != probeID || (from != "" && row.Date < from) || (to != "" && row.Date > to) {
+		if row.ProbeID != probeID {
 			continue
 		}
 		if country := r.URL.Query().Get("target_country"); country != "" && !strings.EqualFold(row.TargetCountry, country) {
@@ -114,9 +121,21 @@ func (s *Server) latency(w http.ResponseWriter, r *http.Request) {
 		}
 		probeCountry = row.ProbeCountry
 		grouped[row.Date] = append(grouped[row.Date], row)
+		if day, ok := observationDate(row.Date); ok && day.After(latest) {
+			latest = day
+		}
 	}
+	start, stop, apiErr := boundedRange(r.URL.Query(), latest)
+	if apiErr != nil {
+		writeAPIError(w, r, http.StatusBadRequest, apiErr.Code, apiErr.Message)
+		return
+	}
+	from, to := dateString(start), dateString(stop)
 	dates := make([]string, 0, len(grouped))
 	for date := range grouped {
+		if (from != "" && date < from) || (to != "" && date > to) {
+			continue
+		}
 		dates = append(dates, date)
 	}
 	sort.Strings(dates)
@@ -146,9 +165,15 @@ func (s *Server) latency(w http.ResponseWriter, r *http.Request) {
 		point := latencySeriesPoint{Date: date, MedianRTTMS: medianOf(medians), P90RTTMS: optionalMedian(p90s), MinimumRTTMS: optionalMedian(minima), AverageHops: optionalMedian(hops), PathCount: len(dayRows), SampleCount: samples}
 		points = append(points, point)
 	}
-	if len(points) > limit {
-		points = points[len(points)-limit:]
+	// Page newest first while returning each chart page in chronological order.
+	sort.Slice(points, func(i, j int) bool { return points[i].Date > points[j].Date })
+	total := len(points)
+	points, nextCursor, apiErr := cursorPage(points, limit, r.URL.Query().Get("cursor"), cursorScope(r))
+	if apiErr != nil {
+		writeAPIError(w, r, http.StatusBadRequest, apiErr.Code, apiErr.Message)
+		return
 	}
+	sort.Slice(points, func(i, j int) bool { return points[i].Date < points[j].Date })
 	var values []float64
 	for _, point := range points {
 		switch metric {
@@ -173,7 +198,7 @@ func (s *Server) latency(w http.ResponseWriter, r *http.Request) {
 	if len(points) != 0 {
 		observationRange = map[string]any{"from": points[0].Date, "to": points[len(points)-1].Date}
 	}
-	writeJSON(w, r, http.StatusOK, envelope{Data: map[string]any{"probe_id": probeID, "probe_country": probeCountry, "target_country": r.URL.Query().Get("target_country"), "target": r.URL.Query().Get("target"), "metric": metric, "metric_values": values, "points": points, "aggregation": "per UTC day, median of the selected probe's published path-level daily aggregates"}, SnapshotID: strings.TrimSuffix(filepath.Base(snapshotPath), ".csv"), ObservationRange: observationRange, Sources: []string{"GeoCables"}, SampleCount: &count, Warnings: []string{"This is an aggregation of published daily path-level metrics; it is not a packet-level RTT distribution."}})
+	writeJSON(w, r, http.StatusOK, envelope{Data: map[string]any{"probe_id": probeID, "probe_country": probeCountry, "target_country": r.URL.Query().Get("target_country"), "target": r.URL.Query().Get("target"), "metric": metric, "metric_values": values, "points": points, "pagination": map[string]any{"limit": limit, "total": total, "next_cursor": nextCursor}, "filters": map[string]string{"date_from": from, "date_to": to}, "aggregation": "per UTC day, median of the selected probe's published path-level daily aggregates"}, SnapshotID: strings.TrimSuffix(filepath.Base(snapshotPath), ".csv"), ObservationRange: observationRange, Sources: []string{"GeoCables"}, SampleCount: &count, Warnings: []string{"This is an aggregation of published daily path-level metrics; it is not a packet-level RTT distribution."}})
 }
 
 func (s *Server) readLatencyRows() (string, []latencyRow, error) {
@@ -233,14 +258,11 @@ func (s *Server) readLatencyRows() (string, []latencyRow, error) {
 				}
 				return record[index]
 			}
-			date := get("observation_date_utc")
-			if len(date) < 10 {
+			date, valid := observationDate(get("observation_date_utc"))
+			if !valid {
 				continue
 			}
-			if _, parseErr := time.Parse("2006-01-02", date[:10]); parseErr != nil {
-				continue
-			}
-			rows = append(rows, latencyRow{Date: date[:10], ProbeID: get("probe_id"), ProbeCountry: get("probe_country"), Target: get("target"), TargetCountry: get("target_country"), Samples: atoiDefault(get("samples")), Median: floatPointer(get("median_rtt_ms")), P90: floatPointer(get("p90_rtt_ms")), Minimum: floatPointer(get("minimum_rtt_ms")), Hops: floatPointer(get("average_hops"))})
+			rows = append(rows, latencyRow{Date: dateString(date), ProbeID: get("probe_id"), ProbeCountry: get("probe_country"), Target: get("target"), TargetCountry: get("target_country"), Samples: atoiDefault(get("samples")), Median: floatPointer(get("median_rtt_ms")), P90: floatPointer(get("p90_rtt_ms")), Minimum: floatPointer(get("minimum_rtt_ms")), Hops: floatPointer(get("average_hops"))})
 		}
 		_ = file.Close()
 		s.latencyMu.Lock()
@@ -251,24 +273,6 @@ func (s *Server) readLatencyRows() (string, []latencyRow, error) {
 	return "", nil, os.ErrNotExist
 }
 
-func dateRange(r *http.Request) (string, string, int, *apiError) {
-	query := r.URL.Query()
-	start := query.Get("date_from")
-	stop := query.Get("date_to")
-	startDate, err := parseDate(start)
-	if err != nil {
-		return "", "", http.StatusBadRequest, &apiError{Code: "invalid_date_from", Message: "date_from must use YYYY-MM-DD"}
-	}
-	stopDate, err := parseDate(stop)
-	if err != nil {
-		return "", "", http.StatusBadRequest, &apiError{Code: "invalid_date_to", Message: "date_to must use YYYY-MM-DD"}
-	}
-	if !startDate.IsZero() && !stopDate.IsZero() && (stopDate.Before(startDate) || stopDate.Sub(startDate) > 365*24*time.Hour) {
-		return "", "", http.StatusBadRequest, &apiError{Code: "invalid_date_range", Message: "date_to must not precede date_from and ranges may not exceed 366 calendar days"}
-	}
-	return start, stop, http.StatusOK, nil
-}
-
 func sortedKeys(values map[string]bool) []string {
 	keys := make([]string, 0, len(values))
 	for key := range values {
@@ -276,6 +280,15 @@ func sortedKeys(values map[string]bool) []string {
 	}
 	sort.Strings(keys)
 	return keys
+}
+
+func isCountryCode(value string) bool {
+	for _, c := range value {
+		if !(c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') {
+			return false
+		}
+	}
+	return true
 }
 
 func medianOf(values []float64) float64 {
@@ -300,7 +313,7 @@ func floatPointer(value string) *float64 {
 		return nil
 	}
 	parsed, err := strconv.ParseFloat(value, 64)
-	if err != nil {
+	if err != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) || parsed < 0 {
 		return nil
 	}
 	return &parsed
