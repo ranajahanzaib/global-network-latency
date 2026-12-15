@@ -4,20 +4,20 @@ The Rust engine is an offline candidate detector over GeoCables daily aggregates
 
 ## Baseline and threshold
 
-Defaults are declared in `analytics/src/lib.rs` and serialized with each report:
+Defaults are declared in the Rust configuration and serialized with each report:
 
-- Up to 14 prior usable daily observations form the reference window.
+- The preceding 14 calendar days form the default reference window. Matching weekdays are used when enough history exists.
 - At least 5 prior observations are required.
 - A daily row must report at least 5 source samples.
 - The baseline center is the median RTT; dispersion is the median absolute deviation (MAD).
 - A candidate must exceed the baseline by at least 10 ms and by a relative factor of at least 1.5. When the baseline is zero, the relative factor is undefined and the absolute threshold applies.
 - Where MAD is non-zero, the absolute increase must also reach 3.5 scaled MADs (`1.4826 × MAD × threshold`).
 
-The current candidate is excluded from subsequent baselines so a sustained step change does not immediately normalize itself. Missing medians do not enter baselines. Missing P90 and minimum RTT remain null in the evidence. Source rows marked `target_recheck` are retained and exposed in each finding; the detector does not silently remove them.
+A candidate freezes the pre-candidate baseline until consecutive eligible recovery days return within tolerance. The calendar window and seasonal selection are configurable, as described in [the baseline engine guide](baseline-engine.md). Missing medians do not enter baselines. Missing P90 and minimum RTT remain null in the evidence. Source rows marked `target_recheck` are retained and exposed in each finding; the detector does not silently remove them.
 
 ## Transient and persistent labels
 
-Findings are grouped by consecutive observed candidate rows for the same path. A run of at least three candidate observations is labeled persistent; shorter runs are labeled transient. Missing or non-anomalous observations break a run. These labels describe the observed sequence in this snapshot and do not establish incident cause. Persistent runs are grouped into candidate incidents with a separate snapshot-bounded recovery assessment; see [`incident-lifecycle.md`](incident-lifecycle.md).
+Findings are grouped by consecutive UTC candidate days for the same path. A run of at least three candidate observations is labeled persistent; shorter runs are labeled transient. Missing days and non-anomalous observations break a run. These labels describe the observed sequence in this snapshot and do not establish incident cause. Persistent runs are grouped into candidate incidents with a separate snapshot-bounded recovery assessment; see [`incident-lifecycle.md`](incident-lifecycle.md).
 
 ## Retrospective change points
 

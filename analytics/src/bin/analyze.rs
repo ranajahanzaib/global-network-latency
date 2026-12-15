@@ -1,7 +1,8 @@
+use analytics::baseline::{BaselineConfig, SeasonalMode, daily_timestamp};
 use analytics::{
-    AnalysisSummary, AnomalyEvidence, ChangePointConfig, ChangePointConfigOutput,
-    ChangePointEvidence, Config, IncidentConfig, IncidentConfigOutput, IncidentEvidence, analyze,
-    detect_change_points, read_csv,
+    AnalysisSummary, AnomalyEvidence, BaselineEvidence, ChangePointConfig, ChangePointConfigOutput,
+    ChangePointEvidence, Config, IncidentConfig, IncidentConfigOutput, IncidentEvidence,
+    analyze_with_baselines, detect_change_points, read_csv,
 };
 use serde::Serialize;
 use std::{
@@ -24,6 +25,8 @@ struct Report {
     method: &'static str,
     summary: AnalysisSummary,
     anomalies: Vec<AnomalyEvidence>,
+    baseline_config: BaselineConfig,
+    baseline_evidence: Vec<BaselineEvidence>,
     change_point_config: ChangePointConfigOutput,
     change_points: Vec<ChangePointEvidence>,
     incident_config: IncidentConfigOutput,
@@ -47,14 +50,34 @@ fn run() -> Result<(), Box<dyn Error>> {
     let mut output = PathBuf::from("analysis.json");
     let mut output_set = false;
     let mut incident_config = IncidentConfig::default();
+    let mut baseline_config = BaselineConfig::default();
     while let Some(arg) = args.next() {
         if !arg.starts_with("--") && !output_set {
             output = PathBuf::from(arg);
             output_set = true;
             continue;
         }
-        let value = args.next().ok_or("incident option requires a value")?;
+        let value = args.next().ok_or("option requires a value")?;
         match arg.as_str() {
+            "--baseline-days" => baseline_config.window_days = value.parse()?,
+            "--baseline-min-points" => baseline_config.minimum_points = value.parse()?,
+            "--baseline-alpha" => baseline_config.alpha = value.parse()?,
+            "--baseline-lower-quantile" => baseline_config.lower_quantile = value.parse()?,
+            "--baseline-upper-quantile" => baseline_config.upper_quantile = value.parse()?,
+            "--baseline-seasonal-min" => baseline_config.minimum_seasonal_points = value.parse()?,
+            "--baseline-seasonal" => {
+                baseline_config.seasonal = match value.as_str() {
+                    "none" => SeasonalMode::None,
+                    "day-of-week" => SeasonalMode::DayOfWeek,
+                    "hour-of-day" => SeasonalMode::HourOfDay,
+                    _ => {
+                        return Err(
+                            "baseline seasonal mode must be none, day-of-week, or hour-of-day"
+                                .into(),
+                        );
+                    }
+                }
+            }
             "--incident-min-days" => incident_config.minimum_candidate_days = value.parse()?,
             "--recovery-days" => incident_config.recovery_confirmation_days = value.parse()?,
             "--recovery-absolute-ms" => {
@@ -79,13 +102,34 @@ fn run() -> Result<(), Box<dyn Error>> {
     {
         return Err("invalid incident thresholds".into());
     }
+    baseline_config.recovery_days = incident_config.recovery_confirmation_days;
+    baseline_config.recovery_absolute_tolerance_ms = incident_config.recovery_absolute_tolerance_ms;
+    baseline_config.recovery_relative_tolerance = incident_config.recovery_relative_tolerance;
+    baseline_config.validate()?;
+    if baseline_config.seasonal == SeasonalMode::HourOfDay {
+        return Err("hour-of-day baselines require hourly measurements; this command reads daily aggregates".into());
+    }
 
     let file = File::open(&input)?;
     let observations = read_csv(BufReader::new(file))?;
     if observations.is_empty() {
         return Err("input contains no normalized observations".into());
     }
-    let (mut summary, anomalies) = analyze(&observations, Config::default());
+    let mut days = std::collections::HashSet::new();
+    for row in &observations {
+        let day =
+            daily_timestamp(&row.observation_date_utc).ok_or("invalid UTC observation date")?;
+        if !days.insert((&row.probe_id, &row.target, &row.target_country, day)) {
+            return Err("duplicate path and UTC day in daily aggregates".into());
+        }
+    }
+    let config = Config {
+        baseline_points: baseline_config.window_days as usize,
+        minimum_baseline_points: baseline_config.minimum_points,
+        ..Config::default()
+    };
+    let (mut summary, anomalies, baseline_evidence) =
+        analyze_with_baselines(&observations, config, baseline_config);
     let change_point_config = ChangePointConfig::default();
     let change_points = detect_change_points(&observations, change_point_config);
     summary.change_points = change_points.len();
@@ -102,7 +146,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         .count();
     let generated = OffsetDateTime::now_utc().format(&Rfc3339)?;
     let report = Report {
-        schema_version: 4,
+        schema_version: 5,
         generated_at_utc: generated,
         source_file: input
             .file_name()
@@ -111,9 +155,11 @@ fn run() -> Result<(), Box<dyn Error>> {
             .to_string(),
         source_kind: "GeoCables daily aggregate",
         source_attribution: "GeoCables https://geocables.com/dataset (CC BY 4.0)",
-        method: "rolling prior median and MAD candidate detection, plus retrospective two-sided CUSUM level-shift confirmation",
+        method: "calendar-window prior median and MAD candidates with seasonal selection and incident protection, plus retrospective two-sided CUSUM level-shift confirmation",
         summary,
         anomalies,
+        baseline_config,
+        baseline_evidence,
         change_point_config: change_point_config.into(),
         change_points,
         incident_config: incident_config.into(),

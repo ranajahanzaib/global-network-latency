@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::Read;
 
+pub mod baseline;
 pub mod exit_networks;
 pub mod incident_lifecycle;
 pub mod path;
@@ -275,86 +276,131 @@ pub fn median_absolute_deviation(values: &[f64]) -> Option<f64> {
     median(&deviations)
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct BaselineEvidence {
+    pub path_id: String,
+    pub observation_date_utc: String,
+    pub frozen_for_incident: bool,
+    pub statistics: baseline::BaselineStats,
+}
+
 pub fn analyze(
     observations: &[LatencyObservation],
     config: Config,
 ) -> (AnalysisSummary, Vec<AnomalyEvidence>) {
+    let options = baseline::BaselineConfig {
+        window_days: u32::try_from(config.baseline_points).unwrap_or(u32::MAX),
+        minimum_points: config.minimum_baseline_points,
+        ..Default::default()
+    };
+    let (summary, anomalies, _) = analyze_with_baselines(observations, config, options);
+    (summary, anomalies)
+}
+
+pub fn analyze_with_baselines(
+    observations: &[LatencyObservation],
+    config: Config,
+    options: baseline::BaselineConfig,
+) -> (AnalysisSummary, Vec<AnomalyEvidence>, Vec<BaselineEvidence>) {
+    use baseline::{Baseline, Granularity, daily_timestamp};
+    let config = Config {
+        baseline_points: options.window_days as usize,
+        minimum_baseline_points: options.minimum_points,
+        ..config
+    };
     let mut grouped: BTreeMap<String, Vec<&LatencyObservation>> = BTreeMap::new();
     let mut with_median = 0;
     for observation in observations {
         if observation.median_rtt_ms.is_some() {
             with_median += 1;
         }
-        let key = path_id(observation);
-        grouped.entry(key).or_default().push(observation);
+        grouped
+            .entry(path_id(observation))
+            .or_default()
+            .push(observation);
     }
 
     let mut anomalies = Vec::new();
+    let mut evidence = Vec::new();
     let mut insufficient = 0;
     for (path, mut series) in grouped {
-        series.sort_by(|a, b| a.observation_date_utc.cmp(&b.observation_date_utc));
-        let mut usable: Vec<&LatencyObservation> = Vec::new();
+        series.sort_by_key(|o| daily_timestamp(&o.observation_date_utc));
+        let mut baseline = Baseline::new(options).expect("valid baseline configuration");
         let mut flags = vec![false; series.len()];
-        let mut baselines = vec![None; series.len()];
+        let mut findings = vec![None; series.len()];
 
+        let mut last_day = None;
         for (i, current) in series.iter().enumerate() {
-            if let Some(value) = current.median_rtt_ms.filter(|v| v.is_finite() && *v >= 0.0) {
-                if current.samples >= config.minimum_samples_per_day
-                    && usable.len() >= config.minimum_baseline_points
-                {
-                    let history = &usable[usable.len().saturating_sub(config.baseline_points)..];
-                    let values: Vec<f64> = history.iter().filter_map(|o| o.median_rtt_ms).collect();
-                    if values.len() >= config.minimum_baseline_points {
-                        let base = median(&values).unwrap_or(0.0);
-                        let mad = median_absolute_deviation(&values).unwrap_or(0.0);
-                        let delta = value - base;
-                        let relative = if base > 0.0 { Some(value / base) } else { None };
-                        let robust_scale = mad * 1.4826;
-                        let robust_z = if robust_scale > 0.0 {
-                            Some(delta / robust_scale)
-                        } else {
-                            None
-                        };
-                        let threshold = config
-                            .minimum_absolute_increase_ms
-                            .max(config.robust_z_threshold * robust_scale);
-                        let relative_gate = relative.map_or(base == 0.0 && value > 0.0, |r| {
-                            r >= config.minimum_relative_increase
-                        });
-                        let anomalous = delta >= threshold && relative_gate;
-                        flags[i] = anomalous;
-                        if anomalous {
-                            baselines[i] = Some((
-                                base,
-                                mad,
-                                robust_z,
-                                relative,
-                                history.len(),
-                                history.iter().map(|o| o.samples).sum(),
-                            ));
-                        }
-                    }
-                } else if current.samples >= config.minimum_samples_per_day {
-                    insufficient += 1;
-                }
-                if current.samples >= config.minimum_samples_per_day && !flags[i] {
-                    usable.push(current);
-                }
+            let Some(at) = daily_timestamp(&current.observation_date_utc) else {
+                continue;
+            };
+            if last_day == Some(at) {
+                continue;
             }
+            last_day = Some(at);
+            let prior = baseline.snapshot(at, Granularity::Daily);
+            let value = current.median_rtt_ms.filter(|v| {
+                v.is_finite() && *v >= 0.0 && current.samples >= config.minimum_samples_per_day
+            });
+            if let (Some(value), Some(stats)) = (value, prior.as_ref()) {
+                evidence.push(BaselineEvidence {
+                    path_id: path.clone(),
+                    observation_date_utc: current.observation_date_utc.clone(),
+                    frozen_for_incident: baseline.is_frozen(),
+                    statistics: stats.clone(),
+                });
+                let delta = value - stats.median_ms;
+                let relative = (stats.median_ms > 0.0).then(|| value / stats.median_ms);
+                let scale = stats.mad_ms * 1.4826;
+                let robust_z = (scale > 0.0).then(|| delta / scale);
+                let threshold = config
+                    .minimum_absolute_increase_ms
+                    .max(config.robust_z_threshold * scale);
+                let relative_gate =
+                    relative.map_or(value > 0.0, |r| r >= config.minimum_relative_increase);
+                flags[i] = delta >= threshold && relative_gate;
+                if flags[i] {
+                    findings[i] = Some((
+                        stats.median_ms,
+                        stats.mad_ms,
+                        robust_z,
+                        relative,
+                        stats.points,
+                        stats.source_samples,
+                    ));
+                }
+            } else if value.is_some() {
+                insufficient += 1;
+            }
+            // Duplicate days are not independent observations and cannot enter history twice.
+            let _ = baseline.record(
+                at,
+                Granularity::Daily,
+                value,
+                current.samples,
+                flags[i],
+                prior.as_ref(),
+            );
         }
 
+        let consecutive = |left: usize, right: usize| {
+            flags[left]
+                && flags[right]
+                && is_next_day(
+                    &series[left].observation_date_utc,
+                    &series[right].observation_date_utc,
+                )
+        };
         for i in 0..series.len() {
-            if let Some((base, mad, z, relative, count, prior_samples)) = baselines[i] {
+            if let Some((base, mad, z, relative, count, prior_samples)) = findings[i] {
                 let mut start = i;
-                while start > 0 && flags[start - 1] {
+                while start > 0 && consecutive(start - 1, start) {
                     start -= 1;
                 }
                 let mut end = i + 1;
-                while end < flags.len() && flags[end] {
+                while end < flags.len() && consecutive(end - 1, end) {
                     end += 1;
                 }
-                let run_so_far = i - start + 1;
-                let run_total = end - start;
                 let current = series[i];
                 anomalies.push(AnomalyEvidence {
                     path_id: path.clone(),
@@ -373,8 +419,8 @@ pub fn analyze(
                     p90_rtt_ms: current.p90_rtt_ms,
                     average_hops: current.average_hops,
                     target_recheck: current.target_recheck,
-                    consecutive_anomalous_observations: run_so_far,
-                    classification: if run_total >= config.persistence_observations {
+                    consecutive_anomalous_observations: i - start + 1,
+                    classification: if end - start >= config.persistence_observations {
                         "persistent"
                     } else {
                         "transient"
@@ -415,7 +461,7 @@ pub fn analyze(
         .iter()
         .filter(|incident| incident.recovery_status == "recovered_in_snapshot")
         .count();
-    (summary, anomalies)
+    (summary, anomalies, evidence)
 }
 
 /// Return confirmed candidates, including deterministic cross-path merges.
@@ -556,25 +602,9 @@ fn scale_for(values: &[f64], floor: f64) -> f64 {
 }
 
 fn is_next_day(previous: &str, current: &str) -> bool {
-    fn day_number(value: &str) -> Option<i64> {
-        let mut parts = value.get(0..10)?.split('-');
-        let year = parts.next()?.parse::<i64>().ok()?;
-        let month = parts.next()?.parse::<i64>().ok()?;
-        let day = parts.next()?.parse::<i64>().ok()?;
-        if !(1..=12).contains(&month) || !(1..=31).contains(&day) {
-            return None;
-        }
-        let y = year - if month <= 2 { 1 } else { 0 };
-        let era = y.div_euclid(400);
-        let year_of_era = y - era * 400;
-        let adjusted_month = month + if month > 2 { -3 } else { 9 };
-        let day_of_year = (153 * adjusted_month + 2) / 5 + day - 1;
-        let day_of_era = year_of_era * 365 + year_of_era / 4 - year_of_era / 100 + day_of_year;
-        Some(era * 146_097 + day_of_era)
-    }
-    day_number(current)
-        .zip(day_number(previous))
-        .is_some_and(|(c, p)| c == p + 1)
+    baseline::daily_timestamp(previous)
+        .zip(baseline::daily_timestamp(current))
+        .is_some_and(|(previous, current)| previous.date().next_day() == Some(current.date()))
 }
 
 fn path_id(observation: &LatencyObservation) -> String {
