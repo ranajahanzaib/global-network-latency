@@ -20,11 +20,21 @@ func main() {
 	}
 	dataDir := flag.String("data", defaultDataDir, "Directory containing local normalized data and analysis artifacts")
 	address := flag.String("listen", "127.0.0.1:8787", "HTTP listen address (defaults to loopback)")
+	rate := flag.Int("rate-per-minute", 120, "Request budget per client address per minute")
+	burst := flag.Int("rate-burst", 60, "Maximum immediate requests per client address")
 	flag.Parse()
+	if *rate < 1 || *burst < 1 {
+		slog.Error("rate limits must be positive")
+		os.Exit(2)
+	}
 
 	server := &http.Server{
-		Addr:              *address,
-		Handler:           analyticsapi.New(*dataDir),
+		Addr: *address,
+		Handler: analyticsapi.NewWithOptions(*dataDir, analyticsapi.Options{
+			OperationalToken:  os.Getenv("OBSERVATORY_API_TOKEN"),
+			RequestsPerMinute: *rate,
+			Burst:             *burst,
+		}),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
 		WriteTimeout:      30 * time.Second,

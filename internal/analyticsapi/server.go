@@ -6,7 +6,6 @@ import (
 	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -56,6 +55,10 @@ type apiError struct {
 }
 
 func New(dataDir string) http.Handler {
+	return NewWithOptions(dataDir, Options{})
+}
+
+func NewWithOptions(dataDir string, options Options) http.Handler {
 	s := &Server{dataDir: dataDir}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", s.health)
@@ -78,7 +81,7 @@ func New(dataDir string) http.Handler {
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusNotFound, "not_found", "No API endpoint matches this path.")
 	})
-	return mux
+	return secureHandler(mux, options)
 }
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
@@ -377,17 +380,6 @@ func paginate(r *http.Request, source []any, dateField string) (map[string]any, 
 		}
 		limit = value
 	}
-	start, err := parseDate(query.Get("date_from"))
-	if err != nil {
-		return nil, http.StatusBadRequest, &apiError{Code: "invalid_date_from", Message: "date_from must use YYYY-MM-DD"}
-	}
-	stop, err := parseDate(query.Get("date_to"))
-	if err != nil {
-		return nil, http.StatusBadRequest, &apiError{Code: "invalid_date_to", Message: "date_to must use YYYY-MM-DD"}
-	}
-	if !start.IsZero() && !stop.IsZero() && (stop.Before(start) || stop.Sub(start) > 365*24*time.Hour) {
-		return nil, http.StatusBadRequest, &apiError{Code: "invalid_date_range", Message: "date_to must not precede date_from and ranges may not exceed 366 calendar days"}
-	}
 	sortOrder := query.Get("sort")
 	if sortOrder == "" {
 		sortOrder = "date_desc"
@@ -395,45 +387,38 @@ func paginate(r *http.Request, source []any, dateField string) (map[string]any, 
 	if sortOrder != "date_asc" && sortOrder != "date_desc" {
 		return nil, http.StatusBadRequest, &apiError{Code: "invalid_sort", Message: "sort must be date_asc or date_desc"}
 	}
+	var latest time.Time
+	for _, item := range source {
+		if date, ok := observationDate(stringValue(object(item)[dateField])); ok && date.After(latest) {
+			latest = date
+		}
+	}
+	start, stop, rangeErr := boundedRange(query, latest)
+	if rangeErr != nil {
+		return nil, http.StatusBadRequest, rangeErr
+	}
 	items := make([]any, 0, len(source))
 	for _, item := range source {
-		dateText := stringValue(object(item)[dateField])
-		date, valid := observationDate(dateText)
-		if !valid {
-			continue
-		}
-		if !start.IsZero() && date.Before(start) || !stop.IsZero() && date.After(stop) {
+		date, valid := observationDate(stringValue(object(item)[dateField]))
+		if !valid || (!start.IsZero() && date.Before(start)) || (!stop.IsZero() && date.After(stop)) {
 			continue
 		}
 		items = append(items, item)
 	}
 	sort.SliceStable(items, func(i, j int) bool {
-		left := stringValue(object(items[i])[dateField])
-		right := stringValue(object(items[j])[dateField])
+		left, _ := observationInstant(stringValue(object(items[i])[dateField]))
+		right, _ := observationInstant(stringValue(object(items[j])[dateField]))
 		if sortOrder == "date_asc" {
-			return left < right
+			return left.Before(right)
 		}
-		return left > right
+		return left.After(right)
 	})
-	offset := 0
-	if cursor := query.Get("cursor"); cursor != "" {
-		decoded, err := base64.RawURLEncoding.DecodeString(cursor)
-		if err != nil {
-			return nil, http.StatusBadRequest, &apiError{Code: "invalid_cursor", Message: "cursor is malformed"}
-		}
-		offset, err = strconv.Atoi(string(decoded))
-		if err != nil || offset < 0 || offset > len(items) {
-			return nil, http.StatusBadRequest, &apiError{Code: "invalid_cursor", Message: "cursor is outside this result set"}
-		}
+	page, cursor, err := cursorPage(items, limit, query.Get("cursor"), cursorScope(r))
+	if err != nil {
+		return nil, http.StatusBadRequest, err
 	}
-	end := min(offset+limit, len(items))
-	pageItems := items[offset:end]
-	var nextCursor *string
-	if end < len(items) {
-		cursor := base64.RawURLEncoding.EncodeToString([]byte(strconv.Itoa(end)))
-		nextCursor = &cursor
-	}
-	return map[string]any{"items": pageItems, "pagination": map[string]any{"limit": limit, "total": len(items), "next_cursor": nextCursor}, "filters": map[string]any{"date_from": query.Get("date_from"), "date_to": query.Get("date_to"), "sort": sortOrder}}, http.StatusOK, nil
+	return map[string]any{"items": page, "pagination": map[string]any{"limit": limit, "total": len(items), "next_cursor": cursor},
+		"filters": map[string]any{"date_from": dateString(start), "date_to": dateString(stop), "sort": sortOrder}}, http.StatusOK, nil
 }
 
 func parseDate(value string) (time.Time, error) {
@@ -444,9 +429,20 @@ func parseDate(value string) (time.Time, error) {
 }
 
 func observationDate(value string) (time.Time, bool) {
-	if len(value) >= 10 {
-		date, err := time.Parse("2006-01-02", value[:10])
-		return date, err == nil
+	instant, ok := observationInstant(value)
+	if !ok {
+		return time.Time{}, false
+	}
+	utc := instant.UTC()
+	return time.Date(utc.Year(), utc.Month(), utc.Day(), 0, 0, 0, 0, time.UTC), true
+}
+
+func observationInstant(value string) (time.Time, bool) {
+	if date, err := time.Parse("2006-01-02", value); err == nil {
+		return date, true
+	}
+	if instant, err := time.Parse(time.RFC3339Nano, value); err == nil {
+		return instant.UTC(), true
 	}
 	return time.Time{}, false
 }
@@ -468,10 +464,15 @@ func writeJSON(w http.ResponseWriter, r *http.Request, status int, value any) {
 	digest := sha256.Sum256(body)
 	etag := `"` + hex.EncodeToString(digest[:]) + `"`
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Cache-Control", "public, max-age=30, stale-while-revalidate=60")
+	if status >= 400 || r.URL.Path == "/api/v1/pipeline/status" {
+		w.Header().Set("Cache-Control", "no-store")
+	} else {
+		w.Header().Set("Cache-Control", "public, max-age=30, stale-while-revalidate=60")
+	}
+	etag = "W/" + etag
 	w.Header().Set("ETag", etag)
 	w.Header().Add("Vary", "Accept-Encoding")
-	if r.Header.Get("If-None-Match") == etag {
+	if status == http.StatusOK && r.URL.Path != "/api/v1/pipeline/status" && matchesETag(r.Header.Get("If-None-Match"), etag) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
@@ -490,21 +491,42 @@ func writeJSON(w http.ResponseWriter, r *http.Request, status int, value any) {
 	_, _ = w.Write(body)
 }
 
-func acceptsGzip(value string) bool {
-	for _, coding := range strings.Split(value, ",") {
-		parts := strings.Split(strings.TrimSpace(coding), ";")
-		if strings.TrimSpace(parts[0]) != "gzip" {
-			continue
+func matchesETag(header, etag string) bool {
+	for _, tag := range strings.Split(header, ",") {
+		tag = strings.TrimSpace(tag)
+		if tag == "*" || strings.TrimPrefix(tag, "W/") == strings.TrimPrefix(etag, "W/") {
+			return true
 		}
-		for _, parameter := range parts[1:] {
-			key, parameterValue, ok := strings.Cut(strings.TrimSpace(parameter), "=")
-			if ok && strings.TrimSpace(key) == "q" && strings.TrimSpace(parameterValue) == "0" {
-				return false
-			}
-		}
-		return true
 	}
 	return false
+}
+
+func acceptsGzip(value string) bool {
+	wildcard := false
+	for _, coding := range strings.Split(value, ",") {
+		parts := strings.Split(strings.TrimSpace(coding), ";")
+		name := strings.ToLower(strings.TrimSpace(parts[0]))
+		if name != "gzip" && name != "*" {
+			continue
+		}
+		quality := 1.0
+		for _, parameter := range parts[1:] {
+			key, parameterValue, ok := strings.Cut(strings.TrimSpace(parameter), "=")
+			if ok && strings.EqualFold(strings.TrimSpace(key), "q") {
+				parsed, err := strconv.ParseFloat(strings.TrimSpace(parameterValue), 64)
+				if err != nil || !(parsed >= 0 && parsed <= 1) {
+					quality = 0
+				} else {
+					quality = parsed
+				}
+			}
+		}
+		if name == "gzip" {
+			return quality > 0
+		}
+		wildcard = quality > 0
+	}
+	return wildcard
 }
 
 func object(value any) map[string]any {

@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Global Internet Path Health Observatory Local API
   version: 0.1.0
-  description: Read-only API for precomputed local analytical artifacts. This service binds to loopback by default and has no authentication.
+  description: Read-only API for precomputed local analytical artifacts. The service binds to loopback by default. Operational status requires a configured bearer token. API requests are rate limited per client address.
 servers:
   - url: http://127.0.0.1:8787
     description: Local development server
@@ -11,18 +11,23 @@ paths:
     get:
       summary: Check API process health
       responses:
+        "304": { description: The representation matches If-None-Match }
         "200":
           description: The process is serving requests.
   /api/v1/overview:
     get:
       summary: Retrieve the latest latency analysis report
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Analysis report and metadata envelope }
         "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/latency/options:
     get:
       summary: List measurement points and destinations in the local daily snapshot
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Bounded source and destination options }
         "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/latency:
@@ -41,6 +46,7 @@ paths:
             schema: { type: string, minLength: 2, maxLength: 2 },
           }
         - { in: query, name: target, schema: { type: string } }
+        - { $ref: "#/components/parameters/Cursor" }
         - { in: query, name: date_from, schema: { type: string, format: date } }
         - { in: query, name: date_to, schema: { type: string, format: date } }
         - {
@@ -54,6 +60,8 @@ paths:
             schema: { type: integer, minimum: 1, maximum: 1000, default: 400 },
           }
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: UTC-day time series and data-scope warning }
         "400": { $ref: "#/components/responses/BadRequest" }
         "503": { $ref: "#/components/responses/Unavailable" }
@@ -61,12 +69,16 @@ paths:
     get:
       summary: Retrieve the latest coverage and distribution report
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Coverage report and metadata envelope }
         "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/map/coverage:
     get:
       summary: Retrieve country-level measurement-point coverage
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200":
           { description: Country coverage and geographic limitation warning }
         "503": { $ref: "#/components/responses/Unavailable" }
@@ -74,6 +86,8 @@ paths:
     get:
       summary: Retrieve the latest GeoCables and RIPE Atlas cohort comparison
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Comparison report and non-pairing warning }
         "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/anomalies:
@@ -88,6 +102,8 @@ paths:
           { $ref: "#/components/parameters/Sort" },
         ]
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { $ref: "#/components/responses/Paged" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "503": { $ref: "#/components/responses/Unavailable" }
@@ -103,6 +119,8 @@ paths:
           { $ref: "#/components/parameters/Sort" },
         ]
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { $ref: "#/components/responses/Paged" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "503": { $ref: "#/components/responses/Unavailable" }
@@ -110,6 +128,8 @@ paths:
     get:
       summary: Retrieve the latest traceroute path-analysis report
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Path-analysis report and metadata envelope }
         "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/paths/changes:
@@ -124,6 +144,8 @@ paths:
           { $ref: "#/components/parameters/Sort" },
         ]
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { $ref: "#/components/responses/Paged" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "503": { $ref: "#/components/responses/Unavailable" }
@@ -139,6 +161,8 @@ paths:
           { $ref: "#/components/parameters/Sort" },
         ]
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { $ref: "#/components/responses/Paged" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "503": { description: No route-event snapshot is available }
@@ -146,31 +170,48 @@ paths:
     get:
       summary: Report local source artifact availability
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Source registry status }
   /api/v1/data-quality:
     get:
       summary: Retrieve coverage and data-quality summaries
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Data-quality report and metric-scope warnings }
         "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/pipeline/status:
     get:
       summary: Report generated analysis-artifact availability
+      security: [{ bearerAuth: [] }]
       responses:
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Local processing artifact status }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "503": { $ref: "#/components/responses/Unavailable" }
   /api/v1/methodology:
     get:
       summary: Retrieve concise analysis definitions and limits
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200": { description: Method summaries and data limitations }
   /api/v1/research/evaluation:
     get:
       summary: Retrieve the latest synthetic detector evaluation
       responses:
+        "304": { description: The representation matches If-None-Match }
+        "429": { $ref: "#/components/responses/RateLimited" }
         "200":
           { description: Synthetic injection results and evaluation caveats }
         "503": { $ref: "#/components/responses/Unavailable" }
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Operational token configured through OBSERVATORY_API_TOKEN.
   parameters:
     Limit:
       in: query
@@ -179,25 +220,41 @@ components:
     Cursor:
       in: query
       name: cursor
-      schema: { type: string }
+      description: Opaque next_cursor from the same query and unchanged result set.
+      schema: { type: string, maxLength: 256 }
     DateFrom:
       in: query
       name: date_from
+      description: Inclusive UTC start. A missing bound is derived to keep the range within 366 days.
       schema: { type: string, format: date }
     DateTo:
       in: query
       name: date_to
+      description: Inclusive UTC end. Without bounds the latest source day anchors the window.
       schema: { type: string, format: date }
     Sort:
       in: query
       name: sort
       schema: { type: string, enum: [date_asc, date_desc], default: date_desc }
   responses:
+    Unauthorized:
+      description: A valid operational bearer token is required
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    RateLimited:
+      description: Client request budget exceeded
+      headers:
+        Retry-After:
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
     Paged:
       description: Bounded result page
       content:
         application/json:
-          schema: { $ref: "#/components/schemas/Envelope" }
+          schema: { $ref: "#/components/schemas/PageEnvelope" }
     BadRequest:
       description: Query parameter validation error
       content:
@@ -221,6 +278,23 @@ components:
         sample_count: { type: integer, minimum: 0 }
         coverage: {}
         warnings: { type: array, items: { type: string } }
+    PageEnvelope:
+      allOf:
+        - { $ref: "#/components/schemas/Envelope" }
+        - type: object
+          properties:
+            data:
+              type: object
+              required: [items, pagination, filters]
+              properties:
+                items: { type: array, items: {} }
+                pagination:
+                  type: object
+                  properties:
+                    limit: { type: integer }
+                    total: { type: integer }
+                    next_cursor: { type: [string, "null"] }
+                filters: { type: object, additionalProperties: true }
     Error:
       type: object
       required: [error]
