@@ -1,15 +1,64 @@
 # Traceroute path analysis
 
-The offline Rust path analyzer reads normalized RIPE Atlas traceroute JSON Lines and writes an evidence report. It creates deterministic IP-level fingerprints by retaining hop positions, sorting multiple responders at the same hop, and representing unanswered positions as `?`. RTT values do not affect the fingerprint. The output includes a SHA-256 digest and its canonical sequence so comparisons remain inspectable.
+The offline Rust analyzer reads normalized RIPE Atlas traceroute JSON Lines.
+It compares consecutive observations with the same measurement, probe,
+address family, protocol, destination and target. Reports contain IP-level
+route-change candidates, edit distance, longest common subsequence, Jaccard
+similarity and hop-count differences. Candidate reports also compare the ASN,
+hop-position and geographic signatures when evidence is available. Each trace has canonical ASN,
+hop-position and geographic signatures with SHA-256 digests.
 
-For each measurement, probe, address family, protocol, destination address, and target identity, traces are ordered by their UTC timestamps. The analyzer compares neighboring observations and emits a `route_change_candidate` when their fingerprints differ. Each candidate includes before/after timestamps and fingerprints plus edit distance, normalized edit similarity, longest common subsequence similarity, Jaccard similarity, and hop-count difference.
-
-Run it on an existing normalized file:
+Run on a bounded local snapshot with:
 
 ```sh
 make paths INPUT=data/normalized/ripe-traceroute-<timestamp>.jsonl OUTPUT=data/analysis/path-analysis.json
 ```
 
-The command does not download observations. It loads the selected input in memory, so use an appropriately bounded snapshot. Collection is capped by the RIPE collector's request limit and the shared 5 GB raw archive limit.
+For ASN and geographic enrichment, supply an explicitly sourced JSON snapshot:
 
-These are route-change candidates, not verified network incidents. Multi-response hops are treated as a set at each position, which keeps load-balanced replies visible without inventing one deterministic route. The current analyzer fingerprints responding IP addresses only; ASN enrichment, confidence calibration, temporal persistence checks, graph analysis, and dashboard integration are not implemented. A changed path does not by itself explain a latency change or identify a physical route.
+```sh
+cd analytics
+cargo run --locked --bin analyze_traceroutes -- ../data/normalized/traces.jsonl \
+  ../data/analysis/path-analysis.json --locations ../data/locations.json
+```
+
+The optional snapshot has this shape. Values below are synthetic examples.
+
+```json
+{
+  "source": "Example research location and ASN dataset",
+  "snapshot_utc": "2026-01-01T00:00:00Z",
+  "addresses": {
+    "192.0.2.1": { "latitude": 1.0, "longitude": 2.0 },
+    "192.0.2.9": { "latitude": 3.0, "longitude": 4.0 }
+  },
+  "probes": { "123": { "latitude": 0.0, "longitude": 1.0 } },
+  "asns": { "192.0.2.1": 64500 }
+}
+```
+
+Use locations and ASN mappings with appropriate attribution and timestamps.
+Probe coordinates must be explicitly supplied. Existing trace ASNs take
+precedence over the supplied address mapping. Missing values remain unknown.
+The report records the enrichment source and snapshot timestamp. The standard
+RIPE collector does not provide hop ASNs or coordinates.
+
+Signatures sort multiple replies at each position and preserve gaps as `?`.
+Geographic coordinates are rounded to six decimal places for signatures.
+ASN transitions require adjacent, unambiguous observed ASNs. A repeated ASN
+after a different ASN in a continuous sequence produces a potential loop
+candidate. A gap or ambiguous hop breaks continuity. Transition comparison
+reports directed additions, removals and Jaccard similarity when evidence exists.
+
+Detour estimates use great-circle distances between explicit probe, hop and
+destination locations. The report gives the number of unambiguously located
+hops and the direct distance when endpoints are known. A path estimate requires
+all observed positions and both endpoints to be located. Multiple distinct
+locations at a hop prevent a single path estimate. Stretch is unavailable when
+the direct distance is zero or the path estimate is missing.
+
+These estimates do not establish physical fiber routes or forwarding loops.
+Load balancing, incomplete traces, geolocation error and different return paths
+can affect interpretation. The analyzer loads the input and report into memory,
+so keep snapshots bounded. Source observations are provided by
+[RIPE Atlas](https://atlas.ripe.net/).

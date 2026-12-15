@@ -19,7 +19,7 @@ An open-source workspace for examining Internet latency, routing changes, and me
 - Daily latency explorer with real GeoCables snapshot filters for measurement point, destination country, UTC dates, and available daily metrics.
 - Go adapters for GeoCables daily latency, upstream route events, and point-scoped egress networks.
 - A bounded RIPE Atlas result collector for explicitly selected ping and traceroute measurements; it does not create measurements.
-- Rust rolling-baseline/MAD anomaly candidates, retrospective CUSUM change points, persistent incident candidates, and recovery evidence for GeoCables daily aggregates, plus IP-level RIPE traceroute fingerprints and adjacent path comparisons.
+- Rust rolling-baseline/MAD anomaly candidates, retrospective CUSUM change points, persistent incident candidates, and recovery evidence for GeoCables daily aggregates, plus RIPE traceroute signatures, adjacent path comparisons, and optional explicit ASN and location enrichment.
 - DuckDB-based offline coverage and distribution reports using uv-managed Python dependencies.
 - Typed, monthly partitioned Parquet exports with versioned manifests for normalized latency, route events, exit networks, and RIPE results.
 - A Go read-only API for local analysis artifacts with cursor pagination, date filters, ETags, gzip, and structured errors; the Next.js server can use it through `OBSERVATORY_API_URL`.
@@ -121,7 +121,7 @@ make parquet INPUT=data/normalized/geocables-latency-daily-<timestamp>.csv PARQU
 
 The command also accepts normalized GeoCables event/exit-network JSONL and RIPE ping/traceroute JSONL; see [`docs/data-contracts.md`](docs/data-contracts.md).
 
-Analyze an existing normalized RIPE traceroute file with `make paths INPUT=... OUTPUT=...`. This creates inspectable IP-level fingerprints and route-change candidates; it does not fetch data. See [`docs/path-analysis.md`](docs/path-analysis.md) for the method and its limits.
+Analyze an existing normalized RIPE traceroute file with `make paths INPUT=... OUTPUT=...`. This creates inspectable path signatures and route-change candidates; it does not fetch data. See [`docs/path-analysis.md`](docs/path-analysis.md) for the method and its limits.
 
 For the complete local workflow, run `make setup`, then use `make ingest`, `make analytics INPUT=...`, and `make inspect INPUT=...`. See the [`Makefile`](Makefile) for all available commands.
 
