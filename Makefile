@@ -42,7 +42,7 @@ normalize:
 
 analytics:
 	@test -n "$(INPUT)" || (echo "Set INPUT to a normalized daily-latency CSV"; exit 2)
-	cd analytics && cargo run --release --bin analyze -- "../$(INPUT)" "../$(OUTPUT)"
+	cd analytics && cargo run --release --bin analyze -- "../$(INPUT)" "../$(OUTPUT)" $(INCIDENT_ARGS)
 
 exit-networks:
 	@test -n "$(INPUT)" || (echo "Set INPUT to normalized GeoCables exit-network JSONL"; exit 2)
