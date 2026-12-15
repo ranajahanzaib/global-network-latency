@@ -59,7 +59,7 @@ inspect:
 compare-sources:
 	@test -n "$(GEO_INPUT)" || (echo "Set GEO_INPUT to a normalized GeoCables daily-latency CSV"; exit 2)
 	@test -n "$(RIPE_INPUT)" || (echo "Set RIPE_INPUT to a country-enriched RIPE ping JSONL"; exit 2)
-	uv run --project research python research/compare_sources.py "$(GEO_INPUT)" "$(RIPE_INPUT)" "$(OUTPUT)"
+	uv run --project research python research/compare_sources.py "$(GEO_INPUT)" "$(RIPE_INPUT)" "$(OUTPUT)" $(if $(METADATA),--metadata "$(METADATA)")
 
 parquet:
 	@test -n "$(INPUT)" || (echo "Set INPUT to one normalized snapshot"; exit 2)

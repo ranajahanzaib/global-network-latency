@@ -12,6 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from source_validation import validate_sources
+
 
 def _number(value: Any) -> float | None:
     if value is None or value == "":
@@ -28,6 +30,7 @@ def compare_sources(
     ripe_path: Path,
     geocables_target: str = "Google DNS",
     ripe_target: str = "8.8.8.8",
+    metadata: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     geo: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     with geocables_path.open(newline="", encoding="utf-8") as source:
@@ -52,6 +55,7 @@ def compare_sources(
         lambda: {"sent": 0, "received": 0, "rtt_samples": 0}
     )
     measurement_ids: set[int] = set()
+    measurement_ids_by_day: dict[tuple[str, str], set[int]] = defaultdict(set)
     with ripe_path.open(encoding="utf-8") as source:
         for line_number, line in enumerate(source, 1):
             if not line.strip():
@@ -70,7 +74,10 @@ def compare_sources(
                 )
             timestamp = row.get("timestamp_utc", "")
             try:
-                date = datetime.fromisoformat(timestamp.replace("Z", "+00:00")).date().isoformat()
+                parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    raise ValueError("timestamp has no timezone")
+                date = parsed.astimezone(timezone.utc).date().isoformat()
             except (AttributeError, ValueError) as error:
                 raise ValueError(f"invalid RIPE timestamp on line {line_number}") from error
             key = (date, country)
@@ -83,6 +90,7 @@ def compare_sources(
             ripe_totals[key]["rtt_samples"] += len(values)
             if row.get("measurement_id") is not None:
                 measurement_ids.add(int(row["measurement_id"]))
+                measurement_ids_by_day[key].add(int(row["measurement_id"]))
 
     ripe: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
     for (date, country, probe_id), values in ripe_probe_days.items():
@@ -110,7 +118,7 @@ def compare_sources(
                     "source_samples": sum(item["samples"] for item in geo_group),
                 },
                 "ripe_atlas": {
-                    "measurement_ids": sorted(measurement_ids),
+                    "measurement_ids": sorted(measurement_ids_by_day[key]),
                     "target": ripe_target,
                     "median_of_probe_daily_medians_ms": ripe_median,
                     "probe_count": len(ripe_group),
@@ -181,6 +189,7 @@ def compare_sources(
         },
         "day_over_day_direction_checks": direction_checks,
         "comparisons": rows,
+        "validation": validate_sources(geocables_path, ripe_path, geocables_target, ripe_target, metadata),
     }
 
 
@@ -191,8 +200,12 @@ def main() -> None:
     parser.add_argument("output", type=Path, help="Output comparison report JSON")
     parser.add_argument("--geocables-target", default="Google DNS")
     parser.add_argument("--ripe-target", default="8.8.8.8")
+    parser.add_argument("--metadata", type=Path, help="Optional sourced comparability metadata JSON")
     args = parser.parse_args()
-    report = compare_sources(args.geocables, args.ripe, args.geocables_target, args.ripe_target)
+    metadata = json.loads(args.metadata.read_text(encoding="utf-8")) if args.metadata else None
+    if metadata is not None and not isinstance(metadata, dict):
+        parser.error("metadata must be a JSON object")
+    report = compare_sources(args.geocables, args.ripe, args.geocables_target, args.ripe_target, metadata)
     rendered = json.dumps(report, indent=2, allow_nan=False) + "\n"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     temporary = args.output.with_suffix(args.output.suffix + ".tmp")
