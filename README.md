@@ -34,6 +34,9 @@ An open-source workspace for examining Internet latency, routing changes, and me
 - Rust stable toolchain.
 - uv and Python 3.12 or later for DuckDB research reports.
 
+For a complete local bootstrap, run `make setup` followed by `make dev`.
+See [local development](docs/local-development.md) for configuration and limits.
+
 ## Run the web application
 
 ```sh
