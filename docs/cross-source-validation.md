@@ -1,25 +1,112 @@
 # Cross-source validation
 
-## What is implemented
-
-`research/compare_sources.py` produces a descriptive country/day comparison between normalized GeoCables daily latency and normalized RIPE Atlas ping results. It selects one GeoCables target label (default `Google DNS`) and one RIPE target (default `8.8.8.8`), summarizes each source's probe cohort for country and UTC day, and reports median differences, sample counts, packet loss where available, and day-to-day direction checks.
-
-Run it with explicit local snapshots:
+`research/compare_sources.py` compares a selected GeoCables target label
+(default `Google DNS`) and RIPE Atlas target (default `8.8.8.8`). The report
+retains the original matched-cohort summaries and adds a `validation` section
+with all observed country/days, including unmatched and incompatible evidence.
 
 ```sh
-make compare-sources GEO_INPUT=data/normalized/geocables.csv \
+make compare-sources \
+  GEO_INPUT=data/normalized/geocables.csv \
   RIPE_INPUT=data/normalized/ripe-ping.jsonl \
   OUTPUT=data/analysis/cross-source-comparison.json
 ```
 
-The RIPE snapshot must include probe country metadata, which the collector can attach when explicit probe IDs are supplied. The tool fails with a clear error when country metadata or timestamps are invalid. The generated JSON records its generation time, input filenames, selected targets, matched country-days, source-specific methods, and interpretation scope. It is written atomically through a temporary sibling file.
+RIPE records must include probe countries. The collector can attach them for
+explicitly selected probe IDs. Use the Python command's `--geocables-target`
+and `--ripe-target` options to select other target cohorts.
 
-## Interpretation
+## Comparability
 
-The comparison uses the median of published GeoCables path daily medians and the median of RIPE probe-day medians derived from individual successful ping RTTs. It requires a matching country and day, but it does not pair probes or routes and does not verify that the GeoCables target label resolves to the RIPE destination IP. Differences and directional agreement are descriptive cohort summaries; they do not establish route-level agreement, corroboration of a particular anomaly, or causation.
+The engine assigns one tier to each country/day.
 
-GeoCables rows remain daily aggregates. RIPE packet RTTs and packet-loss counts have a different observation grain. Report those grains and sample counts together; do not treat either cohort as representative of a whole country. Missing values are not imputed.
+- **Directly comparable** requires matching explicitly documented point and
+  network identities, target identity, address family, protocol, method,
+  aggregation, destination country, target type, anycast status and cadence.
+- **Closely comparable** requires the same documented target and measurement
+  characteristics and matching observed source-network sets. Points or cadence
+  may differ.
+- **Geographic proxy** uses a shared source country and UTC day with selected
+  target cohorts. Exact endpoints and paths may be unverified.
+- **Insufficient match** covers missing daily values or conflicting metadata
+  within a cohort.
+- **Incompatible** covers known conflicts in target identity, address family,
+  protocol, method, aggregation, destination country, target type or anycast
+  status.
 
-## Planned validation work
+Source geography comes from the records. The GeoCables target label does not
+establish an IP address. RIPE destination IP and address family are read from
+the records when available. Stronger tiers require explicit, sourced metadata
+for both providers. The engine does not infer point identity or network from
+country labels or native IDs.
 
-The broader validation engine in `PLAN.md`—five-tier comparability classes, aligned baseline-normalized time series, detection/recovery overlap, and an agreement matrix—is not implemented. The current country/day comparison must not be described as completing that planned methodology.
+Optionally pass `METADATA=data/comparison-metadata.json` to the Make target
+or `--metadata path` to the Python command. The following illustrates the
+format with synthetic point identities. Supply only facts supported by your
+source documentation.
+
+```json
+{
+  "geocables": {
+    "provenance": "Source document and snapshot date",
+    "target_identity": "8.8.8.8",
+    "address_family": 4,
+    "protocol": "ICMP",
+    "method": "ping",
+    "cadence_seconds": 60,
+    "target_type": "dns",
+    "anycast": true,
+    "destination_country": "US",
+    "aggregation": "daily_median",
+    "points": {
+      "G1": {"identity": "documented-point-1", "network": "AS64500"}
+    }
+  },
+  "ripe_atlas": {
+    "provenance": "Source document and snapshot date",
+    "target_identity": "8.8.8.8",
+    "address_family": 4,
+    "protocol": "ICMP",
+    "method": "ping",
+    "cadence_seconds": 60,
+    "target_type": "dns",
+    "anycast": true,
+    "destination_country": "US",
+    "aggregation": "daily_median",
+    "points": {
+      "123": {"identity": "documented-point-1", "network": "AS64500"}
+    }
+  }
+}
+```
+
+The identities and provenance are supplied by the operator. Check them against
+the selected observations. Conflicts with observed metadata fail validation.
+Without sufficient documentation, the engine retains the geographic proxy tier.
+
+## Series and events
+
+GeoCables contributes published daily path medians. RIPE contributes per-probe
+daily medians of successful ping RTTs. The country summary is the median of
+the respective values. GeoCables rows remain daily aggregates. Missing values
+are never filled. Coverage includes usable and observed probe counts.
+
+For each country and tier, the baseline is the median of prior aligned values
+within seven calendar days, requiring three prior days. Baseline-normalized
+change is the percentage relative to that source's baseline. Pearson
+correlation requires at least three pairs and nonconstant series. Reports
+include correlations by tier and a matrix of daily baseline states. The
+country-wide correlation can mix tiers, so inspect the per-tier results.
+
+An event requires two consecutive days at least 10 ms and 25% above baseline.
+Two consecutive nondegraded days confirm recovery. Missing days break
+confirmation and never close an event. Baselines roll during events, which can
+reduce sensitivity to sustained changes. Overlapping event intervals are
+matched one-to-one. Detection and recovery confirmation differences are RIPE
+minus GeoCables in days. Recovery confirmations within one day agree. Open or
+unmatched events remain visible.
+
+Geographic proxies and cohort changes can explain disagreement. Even a direct
+classification does not establish a physical route or causation. Daily
+resolution cannot support subday detection or recovery claims. Input SHA-256
+digests and supplied metadata are included in the validation output.
