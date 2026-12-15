@@ -134,7 +134,7 @@ func ParseExitNetworks(r io.Reader, emit func(ExitNetwork) error) (read, rejecte
 		if n.ProbeID, err = get("probe_id"); err != nil || n.ProbeID == "" {
 			return fmt.Errorf("invalid probe_id")
 		}
-		if n.ASN, err = get("exit_asn"); err != nil || !strings.HasPrefix(n.ASN, "AS") || len(n.ASN) < 3 {
+		if n.ASN, err = get("exit_asn"); err != nil || !(n.ASN == "" || strings.EqualFold(n.ASN, "unknown") || strings.EqualFold(n.ASN, "unclassified") || (strings.HasPrefix(n.ASN, "AS") && len(n.ASN) >= 3)) {
 			return fmt.Errorf("invalid exit_asn")
 		}
 		if n.Network, err = get("exit_network"); err != nil || n.Network == "" {

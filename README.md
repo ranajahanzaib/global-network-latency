@@ -37,6 +37,8 @@ An open-source workspace for examining Internet latency, routing changes, and me
 For a complete local bootstrap, run `make setup` followed by `make dev`.
 See [local development](docs/local-development.md) for configuration and limits.
 
+For observed exit-network rankings, diversity, concentration and date-range comparisons, see [exit network intelligence](docs/exit-networks.md).
+
 ## Run the web application
 
 ```sh

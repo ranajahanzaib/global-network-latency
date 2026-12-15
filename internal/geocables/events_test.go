@@ -39,3 +39,12 @@ func TestParseExitNetworkRejectsOutOfRangeShare(t *testing.T) {
 		t.Fatalf("read=%d rejected=%d", read, rejected)
 	}
 }
+
+func TestParseExitNetworkPreservesUnknownASN(t *testing.T) {
+	csv := "observation_date,probe_country,probe_id,exit_asn,exit_network,traces,share_pct\n2026-12-04,KZ,KZ-01,unknown,Unclassified,9,12.5\n"
+	var got ExitNetwork
+	read, rejected, err := ParseExitNetworks(strings.NewReader(csv), func(n ExitNetwork) error { got = n; return nil })
+	if err != nil || read != 1 || rejected != 0 || got.ASN != "unknown" {
+		t.Fatalf("read=%d rejected=%d network=%+v err=%v", read, rejected, got, err)
+	}
+}

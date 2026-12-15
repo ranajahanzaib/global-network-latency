@@ -1,4 +1,4 @@
-.PHONY: setup backfill deploy dev dev-api api ingest ingest-ripe normalize analytics paths inspect compare-sources parquet evaluate evaluate-snapshot build lint test
+.PHONY: setup backfill deploy exit-networks dev dev-api api ingest ingest-ripe normalize analytics paths inspect compare-sources parquet evaluate evaluate-snapshot build lint test
 DATASET ?= daily
 INPUT ?=
 OUTPUT ?= data/analysis/report.json
@@ -43,6 +43,10 @@ normalize:
 analytics:
 	@test -n "$(INPUT)" || (echo "Set INPUT to a normalized daily-latency CSV"; exit 2)
 	cd analytics && cargo run --release --bin analyze -- "../$(INPUT)" "../$(OUTPUT)"
+
+exit-networks:
+	@test -n "$(INPUT)" || (echo "Set INPUT to normalized GeoCables exit-network JSONL"; exit 2)
+	cd analytics && cargo run --release --locked --bin analyze_exit_networks -- "../$(INPUT)" "../$(OUTPUT)" $(if $(BEFORE),--before "$(BEFORE)") $(if $(AFTER),--after "$(AFTER)")
 
 paths:
 	@test -n "$(INPUT)" || (echo "Set INPUT to normalized RIPE traceroute JSONL"; exit 2)
