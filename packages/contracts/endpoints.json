@@ -1,0 +1,18 @@
+{
+  "overview": "ApiOverview",
+  "latency": "ApiLatency",
+  "latency/options": "ApiLatencyOptions",
+  "anomalies": "ApiAnomalyPage",
+  "incidents": "ApiIncidentPage",
+  "paths/changes": "ApiPathChangePage",
+  "route-events": "ApiRouteEventPage",
+  "coverage": "ApiCoverage",
+  "map/coverage": "ApiMapCoverage",
+  "compare/sources": "ApiComparison",
+  "paths": "ApiPaths",
+  "sources": "ApiSources",
+  "data-quality": "ApiQuality",
+  "pipeline/status": "ApiPipelineStatus",
+  "methodology": "ApiMethodology",
+  "research/evaluation": "ApiEvaluation"
+}

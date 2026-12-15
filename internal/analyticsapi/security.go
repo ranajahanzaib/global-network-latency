@@ -85,6 +85,11 @@ func secureHandler(next http.Handler, options Options) http.Handler {
 	limiter := newRequestLimiter(options)
 	tokenHash := sha256.Sum256([]byte(options.OperationalToken))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			w.Header().Set("Allow", "GET, HEAD")
+			writeError(w, r, http.StatusMethodNotAllowed, "method_not_allowed", "Only GET and HEAD requests are supported.")
+			return
+		}
 		if r.URL.Path != "/health" && !limiter.allow(r.RemoteAddr) {
 			w.Header().Set("Retry-After", strconv.Itoa(max(1, int(math.Ceil(1/limiter.rate)))))
 			writeError(w, r, http.StatusTooManyRequests, "rate_limited", "Request budget exceeded.")

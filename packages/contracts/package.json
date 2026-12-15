@@ -1,0 +1,27 @@
+{
+  "name": "@observatory/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.cjs"
+    },
+    "./schema.json": "./schema.json"
+  },
+  "scripts": {
+    "generate": "node generate.cjs",
+    "check": "node generate.cjs --check",
+    "test": "node --test test/*.test.cjs"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "json-schema-to-typescript": "^16.0.0"
+  }
+}

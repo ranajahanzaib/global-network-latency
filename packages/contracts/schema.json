@@ -1,0 +1,3967 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "urn:observatory:contracts:v1",
+  "title": "ObservatoryContracts",
+  "type": "object",
+  "properties": {
+    "MeasurementSource": {
+      "$ref": "#/definitions/MeasurementSource"
+    },
+    "SourceSnapshot": {
+      "$ref": "#/definitions/SourceSnapshot"
+    },
+    "MeasurementPoint": {
+      "$ref": "#/definitions/MeasurementPoint"
+    },
+    "Destination": {
+      "$ref": "#/definitions/Destination"
+    },
+    "NetworkPath": {
+      "$ref": "#/definitions/NetworkPath"
+    },
+    "LatencyObservation": {
+      "$ref": "#/definitions/LatencyObservation"
+    },
+    "LatencyAggregate": {
+      "$ref": "#/definitions/LatencyAggregate"
+    },
+    "Traceroute": {
+      "$ref": "#/definitions/Traceroute"
+    },
+    "TracerouteHop": {
+      "$ref": "#/definitions/TracerouteHop"
+    },
+    "AutonomousSystem": {
+      "$ref": "#/definitions/AutonomousSystem"
+    },
+    "ExitNetworkObservation": {
+      "$ref": "#/definitions/ExitNetworkObservation"
+    },
+    "PathFingerprint": {
+      "$ref": "#/definitions/PathFingerprint"
+    },
+    "PathChange": {
+      "$ref": "#/definitions/PathChange"
+    },
+    "BaselineStatistic": {
+      "$ref": "#/definitions/BaselineStatistic"
+    },
+    "DetectedAnomaly": {
+      "$ref": "#/definitions/DetectedAnomaly"
+    },
+    "UpstreamEvent": {
+      "$ref": "#/definitions/UpstreamEvent"
+    },
+    "Incident": {
+      "$ref": "#/definitions/Incident"
+    },
+    "IncidentEvidence": {
+      "$ref": "#/definitions/IncidentEvidence"
+    },
+    "RecoveryEvent": {
+      "$ref": "#/definitions/RecoveryEvent"
+    },
+    "CrossSourceMatch": {
+      "$ref": "#/definitions/CrossSourceMatch"
+    },
+    "PipelineRun": {
+      "$ref": "#/definitions/PipelineRun"
+    },
+    "DataQualityReport": {
+      "$ref": "#/definitions/DataQualityReport"
+    },
+    "GoPing": {
+      "$ref": "#/definitions/GoPing"
+    },
+    "GoHopResponse": {
+      "$ref": "#/definitions/GoHopResponse"
+    },
+    "GoTraceHop": {
+      "$ref": "#/definitions/GoTraceHop"
+    },
+    "GoTrace": {
+      "$ref": "#/definitions/GoTrace"
+    },
+    "GoRouteEvent": {
+      "$ref": "#/definitions/GoRouteEvent"
+    },
+    "GoExitNetwork": {
+      "$ref": "#/definitions/GoExitNetwork"
+    },
+    "RustAnomaly": {
+      "$ref": "#/definitions/RustAnomaly"
+    },
+    "RustAnalysis": {
+      "$ref": "#/definitions/RustAnalysis"
+    },
+    "ApiEnvelope": {
+      "$ref": "#/definitions/ApiEnvelope"
+    },
+    "ApiOverview": {
+      "$ref": "#/definitions/ApiOverview"
+    },
+    "ApiObject": {
+      "$ref": "#/definitions/ApiObject"
+    },
+    "ApiArray": {
+      "$ref": "#/definitions/ApiArray"
+    },
+    "ApiPage": {
+      "$ref": "#/definitions/ApiPage"
+    },
+    "ApiLatency": {
+      "$ref": "#/definitions/ApiLatency"
+    },
+    "ApiLatencyOptions": {
+      "$ref": "#/definitions/ApiLatencyOptions"
+    },
+    "ApiPipelineStatus": {
+      "$ref": "#/definitions/ApiPipelineStatus"
+    },
+    "ApiHealth": {
+      "$ref": "#/definitions/ApiHealth"
+    },
+    "ApiError": {
+      "$ref": "#/definitions/ApiError"
+    },
+    "GoDaily": {
+      "$ref": "#/definitions/GoDaily"
+    },
+    "RustPathFingerprint": {
+      "$ref": "#/definitions/RustPathFingerprint"
+    },
+    "RustPathChange": {
+      "$ref": "#/definitions/RustPathChange"
+    },
+    "RustPathReport": {
+      "$ref": "#/definitions/RustPathReport"
+    },
+    "RustExitReport": {
+      "$ref": "#/definitions/RustExitReport"
+    },
+    "RustScoreFactor": {
+      "$ref": "#/definitions/RustScoreFactor"
+    },
+    "RustEvidenceScore": {
+      "$ref": "#/definitions/RustEvidenceScore"
+    },
+    "RustSignal": {
+      "$ref": "#/definitions/RustSignal"
+    },
+    "RustAdvancedReport": {
+      "$ref": "#/definitions/RustAdvancedReport"
+    },
+    "ApiPaths": {
+      "$ref": "#/definitions/ApiPaths"
+    },
+    "ApiCoverage": {
+      "$ref": "#/definitions/ApiCoverage"
+    },
+    "ApiComparison": {
+      "$ref": "#/definitions/ApiComparison"
+    },
+    "ApiEvaluation": {
+      "$ref": "#/definitions/ApiEvaluation"
+    },
+    "ApiQuality": {
+      "$ref": "#/definitions/ApiQuality"
+    },
+    "ApiMethodology": {
+      "$ref": "#/definitions/ApiMethodology"
+    },
+    "ApiAnomalyPage": {
+      "$ref": "#/definitions/ApiAnomalyPage"
+    },
+    "ApiIncidentPage": {
+      "$ref": "#/definitions/ApiIncidentPage"
+    },
+    "ApiPathChangePage": {
+      "$ref": "#/definitions/ApiPathChangePage"
+    },
+    "ApiRouteEventPage": {
+      "$ref": "#/definitions/ApiRouteEventPage"
+    },
+    "ApiCountryCoverage": {
+      "$ref": "#/definitions/ApiCountryCoverage"
+    },
+    "ApiMapCoverage": {
+      "$ref": "#/definitions/ApiMapCoverage"
+    },
+    "ApiSource": {
+      "$ref": "#/definitions/ApiSource"
+    },
+    "ApiSources": {
+      "$ref": "#/definitions/ApiSources"
+    }
+  },
+  "required": [
+    "MeasurementSource",
+    "SourceSnapshot",
+    "MeasurementPoint",
+    "Destination",
+    "NetworkPath",
+    "LatencyObservation",
+    "LatencyAggregate",
+    "Traceroute",
+    "TracerouteHop",
+    "AutonomousSystem",
+    "ExitNetworkObservation",
+    "PathFingerprint",
+    "PathChange",
+    "BaselineStatistic",
+    "DetectedAnomaly",
+    "UpstreamEvent",
+    "Incident",
+    "IncidentEvidence",
+    "RecoveryEvent",
+    "CrossSourceMatch",
+    "PipelineRun",
+    "DataQualityReport",
+    "GoPing",
+    "GoHopResponse",
+    "GoTraceHop",
+    "GoTrace",
+    "GoRouteEvent",
+    "GoExitNetwork",
+    "RustAnomaly",
+    "RustAnalysis",
+    "ApiEnvelope",
+    "ApiOverview",
+    "ApiObject",
+    "ApiArray",
+    "ApiPage",
+    "ApiLatency",
+    "ApiLatencyOptions",
+    "ApiPipelineStatus",
+    "ApiHealth",
+    "ApiError",
+    "GoDaily",
+    "RustPathFingerprint",
+    "RustPathChange",
+    "RustPathReport",
+    "RustExitReport",
+    "RustScoreFactor",
+    "RustEvidenceScore",
+    "RustSignal",
+    "RustAdvancedReport",
+    "ApiPaths",
+    "ApiCoverage",
+    "ApiComparison",
+    "ApiEvaluation",
+    "ApiQuality",
+    "ApiMethodology",
+    "ApiAnomalyPage",
+    "ApiIncidentPage",
+    "ApiPathChangePage",
+    "ApiRouteEventPage",
+    "ApiCountryCoverage",
+    "ApiMapCoverage",
+    "ApiSource",
+    "ApiSources"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "MeasurementSource": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms_url": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "provider",
+        "dataset",
+        "attribution",
+        "terms_url"
+      ],
+      "additionalProperties": false
+    },
+    "SourceSnapshot": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "fetched_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observation_from_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observation_to_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "sha256",
+        "fetched_at_utc",
+        "observation_from_utc",
+        "observation_to_utc",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "MeasurementPoint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -90,
+              "maximum": 90
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "location_provenance": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "source_identity",
+        "country",
+        "latitude",
+        "longitude",
+        "location_provenance"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "latitude": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitude"
+            ]
+          },
+          "then": {
+            "properties": {
+              "longitude": {
+                "type": "number"
+              },
+              "location_provenance": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "longitude": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "longitude"
+            ]
+          },
+          "then": {
+            "properties": {
+              "latitude": {
+                "type": "number"
+              },
+              "location_provenance": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Destination": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_identity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "source_identity",
+        "label",
+        "country",
+        "address"
+      ],
+      "additionalProperties": false
+    },
+    "NetworkPath": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "measurement_point_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "outbound",
+            "inbound"
+          ]
+        },
+        "address_family": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "ipv4",
+                "ipv6"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "measurement_point_id",
+        "destination_id",
+        "direction",
+        "address_family",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "LatencyObservation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rtt_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sent": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "received": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "path_id",
+        "observed_at_utc",
+        "samples",
+        "rtt_ms",
+        "sent",
+        "received"
+      ],
+      "additionalProperties": false
+    },
+    "LatencyAggregate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bucket_start_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "bucket_end_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "granularity": {
+          "type": "string",
+          "enum": [
+            "day",
+            "hour"
+          ]
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "median_rtt_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "p90_rtt_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimum_rtt_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "average_hops": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "path_id",
+        "bucket_start_utc",
+        "bucket_end_utc",
+        "granularity",
+        "samples",
+        "median_rtt_ms",
+        "p90_rtt_ms",
+        "minimum_rtt_ms",
+        "average_hops"
+      ],
+      "additionalProperties": false
+    },
+    "Traceroute": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "measurement_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_reached": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "path_id",
+        "observed_at_utc",
+        "measurement_id",
+        "destination_reached"
+      ],
+      "additionalProperties": false
+    },
+    "TracerouteHop": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceroute_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asn": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rtt_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeout": {
+          "type": "boolean"
+        },
+        "late": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "traceroute_id",
+        "position",
+        "address",
+        "asn",
+        "rtt_ms",
+        "timeout",
+        "late",
+        "errors"
+      ],
+      "additionalProperties": false
+    },
+    "AutonomousSystem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "asn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "metadata_source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "asn",
+        "name",
+        "metadata_source",
+        "observed_at_utc"
+      ],
+      "additionalProperties": false
+    },
+    "ExitNetworkObservation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "measurement_point_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "asn": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "network_name": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "traces": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "share_pct": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "measurement_point_id",
+        "observed_at_utc",
+        "asn",
+        "network_name",
+        "traces",
+        "share_pct"
+      ],
+      "additionalProperties": false
+    },
+    "PathFingerprint": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traceroute_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "ip",
+            "asn"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "canonical": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hop_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "path_id",
+        "traceroute_id",
+        "level",
+        "sha256",
+        "canonical",
+        "hop_count"
+      ],
+      "additionalProperties": false
+    },
+    "PathChange": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "before_fingerprint_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "after_fingerprint_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "detected_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "candidate",
+            "confirmed"
+          ]
+        },
+        "similarity": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "path_id",
+        "before_fingerprint_id",
+        "after_fingerprint_id",
+        "detected_at_utc",
+        "classification",
+        "similarity"
+      ],
+      "additionalProperties": false
+    },
+    "BaselineStatistic": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "as_of_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "window_start_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "window_end_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "median_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mad_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lower_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upper_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "path_id",
+        "as_of_utc",
+        "window_start_utc",
+        "window_end_utc",
+        "points",
+        "median_ms",
+        "mad_ms",
+        "lower_ms",
+        "upper_ms"
+      ],
+      "additionalProperties": false
+    },
+    "DetectedAnomaly": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "latency",
+            "tail_latency",
+            "hop_count",
+            "coverage",
+            "change_point"
+          ]
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "path_id",
+        "baseline_id",
+        "observed_at_utc",
+        "kind",
+        "value",
+        "score"
+      ],
+      "additionalProperties": false
+    },
+    "UpstreamEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reported_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "source_id",
+        "reported_at_utc",
+        "event_type",
+        "severity",
+        "description",
+        "path_id"
+      ],
+      "additionalProperties": false
+    },
+    "Incident": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "end_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "suspected",
+            "detected",
+            "ongoing",
+            "improving",
+            "recovered",
+            "insufficient_data"
+          ]
+        },
+        "path_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "start_utc",
+        "end_utc",
+        "state",
+        "path_ids"
+      ],
+      "additionalProperties": false
+    },
+    "IncidentEvidence": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "incident_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anomaly_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path_change_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "incident_id",
+        "anomaly_id",
+        "path_change_id",
+        "observed_at_utc",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "RecoveryEvent": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "incident_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "start_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "confirmed_at_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "incident_id",
+        "start_utc",
+        "confirmed_at_utc",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "CrossSourceMatch": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "left_observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "right_observation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "path",
+            "country_day"
+          ]
+        },
+        "comparable": {
+          "type": "boolean"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "left_observation_id",
+        "right_observation_id",
+        "scope",
+        "comparable",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "const": "country_day"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "comparable": {
+                "const": false
+              },
+              "limitations": {
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "PipelineRun": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "started_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "finished_at_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "running",
+            "succeeded",
+            "failed"
+          ]
+        },
+        "output_snapshot_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "started_at_utc",
+        "finished_at_utc",
+        "status",
+        "output_snapshot_ids"
+      ],
+      "additionalProperties": false
+    },
+    "DataQualityReport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generated_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "rows_read": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows_rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "warn",
+                  "fail"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "name",
+              "status",
+              "count"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "source_snapshot_id",
+        "generated_at_utc",
+        "rows_read",
+        "rows_rejected",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "GoPing": {
+      "type": "object",
+      "properties": {
+        "measurement_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "probe_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "probe_country": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "address_family": {
+          "type": "integer",
+          "enum": [
+            4,
+            6
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_ip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "received": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "timeouts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rtt_ms": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "measurement_id",
+        "probe_id",
+        "timestamp_utc",
+        "address_family",
+        "sent",
+        "received",
+        "timeouts",
+        "rtt_ms"
+      ],
+      "additionalProperties": false
+    },
+    "GoHopResponse": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rtt_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "timeout": {
+          "type": "boolean"
+        },
+        "late": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "timeout"
+      ],
+      "additionalProperties": false
+    },
+    "GoTraceHop": {
+      "type": "object",
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "type": "string",
+          "minLength": 1
+        },
+        "responses": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/GoHopResponse"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "position",
+        "responses"
+      ],
+      "additionalProperties": false
+    },
+    "GoTrace": {
+      "type": "object",
+      "properties": {
+        "measurement_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "probe_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "probe_country": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timestamp_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "address_family": {
+          "type": "integer",
+          "enum": [
+            4,
+            6
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_ip": {
+          "type": "string",
+          "minLength": 1
+        },
+        "protocol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_ip_responded": {
+          "type": "boolean"
+        },
+        "hops": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/GoTraceHop"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "measurement_id",
+        "probe_id",
+        "timestamp_utc",
+        "address_family",
+        "hops"
+      ],
+      "additionalProperties": false
+    },
+    "GoRouteEvent": {
+      "type": "object",
+      "properties": {
+        "detected_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "event_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "type": "string"
+        },
+        "source_city": {
+          "type": "string"
+        },
+        "target_city": {
+          "type": "string"
+        },
+        "cable_id": {
+          "type": "string"
+        },
+        "cable_name": {
+          "type": "string"
+        },
+        "rtt_current_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rtt_baseline_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ratio": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "cable_page": {
+          "type": "string"
+        },
+        "probe_country": {
+          "type": "string"
+        },
+        "probe_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "detected_at_utc",
+        "event_type",
+        "severity",
+        "source_city",
+        "target_city",
+        "cable_id",
+        "cable_name",
+        "rtt_current_ms",
+        "rtt_baseline_ms",
+        "ratio",
+        "description",
+        "cable_page",
+        "probe_country",
+        "probe_id"
+      ],
+      "additionalProperties": false
+    },
+    "GoExitNetwork": {
+      "type": "object",
+      "properties": {
+        "observation_date_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "probe_country": {
+          "type": "string",
+          "minLength": 1
+        },
+        "probe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit_asn": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exit_network": {
+          "type": "string",
+          "minLength": 1
+        },
+        "traces": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "share_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "observation_date_utc",
+        "probe_country",
+        "probe_id",
+        "exit_asn",
+        "exit_network",
+        "traces",
+        "share_pct"
+      ],
+      "additionalProperties": false
+    },
+    "RustAnomaly": {
+      "type": "object",
+      "properties": {
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "observation_date_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "probe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_country": {
+          "type": "string"
+        },
+        "current_median_rtt_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "baseline_median_rtt_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "baseline_mad_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "robust_z_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relative_increase": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "historical_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "current_samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "prior_samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "p90_rtt_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "average_hops": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target_recheck": {
+          "type": "boolean"
+        },
+        "consecutive_anomalous_observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "classification": {
+          "type": "string",
+          "enum": [
+            "transient",
+            "persistent"
+          ]
+        }
+      },
+      "required": [
+        "path_id",
+        "observation_date_utc",
+        "probe_id",
+        "target",
+        "target_country",
+        "current_median_rtt_ms",
+        "baseline_median_rtt_ms",
+        "baseline_mad_ms",
+        "robust_z_score",
+        "relative_increase",
+        "historical_points",
+        "current_samples",
+        "prior_samples",
+        "p90_rtt_ms",
+        "average_hops",
+        "target_recheck",
+        "consecutive_anomalous_observations",
+        "classification"
+      ],
+      "additionalProperties": true
+    },
+    "RustAnalysis": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "source_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "observations_read": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "paths_analyzed": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "observations_read"
+          ],
+          "additionalProperties": true
+        },
+        "anomalies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RustAnomaly"
+          }
+        },
+        "incidents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "advanced_detectors": {
+          "$ref": "#/definitions/RustAdvancedReport"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "additionalProperties": true
+    },
+    "ApiEnvelope": {
+      "type": "object",
+      "properties": {
+        "data": {},
+        "snapshot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generated_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "observation_range": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "to": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage": {},
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "ApiOverview": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "$ref": "#/definitions/RustAnalysis"
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiObject": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiArray": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {}
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiPage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "pagination": {
+                  "type": "object",
+                  "properties": {
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "limit",
+                    "total",
+                    "next_cursor"
+                  ],
+                  "additionalProperties": false
+                },
+                "filters": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "items",
+                "pagination",
+                "filters"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiLatency": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "probe_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "probe_country": {
+                  "type": "string"
+                },
+                "target_country": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "metric": {
+                  "type": "string",
+                  "enum": [
+                    "median",
+                    "p90",
+                    "minimum",
+                    "hops"
+                  ]
+                },
+                "metric_values": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "points": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date_utc": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "median_rtt_ms": {
+                        "type": "number",
+                        "minimum": 0
+                      },
+                      "p90_rtt_ms": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "minimum_rtt_ms": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "average_hops": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "minimum": 0
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "path_count": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "sample_count": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "date_utc",
+                      "median_rtt_ms",
+                      "p90_rtt_ms",
+                      "minimum_rtt_ms",
+                      "average_hops",
+                      "path_count",
+                      "sample_count"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "pagination": {
+                  "type": "object",
+                  "properties": {
+                    "limit": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "next_cursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "limit",
+                    "total",
+                    "next_cursor"
+                  ],
+                  "additionalProperties": false
+                },
+                "filters": {
+                  "type": "object",
+                  "properties": {
+                    "date_from": {
+                      "type": "string"
+                    },
+                    "date_to": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date_from",
+                    "date_to"
+                  ],
+                  "additionalProperties": false
+                },
+                "aggregation": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "probe_id",
+                "probe_country",
+                "target_country",
+                "target",
+                "metric",
+                "metric_values",
+                "points",
+                "pagination",
+                "filters",
+                "aggregation"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiLatencyOptions": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "probes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "country": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "country"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "target_countries": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "probes",
+                "target_countries",
+                "targets"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiPipelineStatus": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "stage": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "available",
+                      "unavailable"
+                    ]
+                  },
+                  "available": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "stage",
+                  "status",
+                  "available"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiHealth": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "ok"
+        },
+        "service": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generated_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      },
+      "required": [
+        "status",
+        "service",
+        "generated_at_utc"
+      ],
+      "additionalProperties": false
+    },
+    "ApiError": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    "GoDaily": {
+      "type": "object",
+      "properties": {
+        "observation_date": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "probe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "probe_country": {
+          "type": "string"
+        },
+        "target_city": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_country": {
+          "type": "string"
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rtt_median_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rtt_p90_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rtt_min_ms": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hops_avg": {
+          "type": "number",
+          "minimum": 0
+        },
+        "target_recheck": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "observation_date",
+        "probe_id",
+        "probe_country",
+        "target_city",
+        "target_country",
+        "samples",
+        "rtt_median_ms",
+        "rtt_p90_ms",
+        "rtt_min_ms",
+        "hops_avg",
+        "target_recheck"
+      ],
+      "additionalProperties": false
+    },
+    "RustPathFingerprint": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "enum": [
+            "ip",
+            "asn"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "canonical": {
+          "type": "string"
+        },
+        "hop_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "level",
+        "sha256",
+        "canonical",
+        "hop_count"
+      ],
+      "additionalProperties": true
+    },
+    "RustPathChange": {
+      "type": "object",
+      "properties": {
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "measurement_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "probe_id": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "destination": {
+          "type": "string",
+          "minLength": 1
+        },
+        "address_family": {
+          "enum": [
+            4,
+            6
+          ]
+        },
+        "protocol": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "before_timestamp_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "after_timestamp_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "before": {
+          "$ref": "#/definitions/RustPathFingerprint"
+        },
+        "after": {
+          "$ref": "#/definitions/RustPathFingerprint"
+        },
+        "classification": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "path_id",
+        "measurement_id",
+        "probe_id",
+        "destination",
+        "address_family",
+        "protocol",
+        "before_timestamp_utc",
+        "after_timestamp_utc",
+        "before",
+        "after",
+        "classification"
+      ],
+      "additionalProperties": true
+    },
+    "RustPathReport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "generated_at_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "source_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fingerprint_level": {
+          "enum": [
+            "ip",
+            "asn"
+          ]
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "traces_read": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "paths_analyzed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unique_fingerprints": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "path_change_candidates": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "first_trace_utc": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            "last_trace_utc": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          },
+          "required": [
+            "traces_read",
+            "paths_analyzed",
+            "unique_fingerprints",
+            "path_change_candidates",
+            "first_trace_utc",
+            "last_trace_utc"
+          ],
+          "additionalProperties": true
+        },
+        "path_changes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RustPathChange"
+          }
+        },
+        "source_attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enrichment_source": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enrichment_snapshot_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "trace_evidence": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "generated_at_utc",
+        "source_file",
+        "source_kind",
+        "summary",
+        "path_changes"
+      ],
+      "additionalProperties": true
+    },
+    "RustExitReport": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_attribution": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "normalized_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source_manifest": {},
+        "share_basis": {
+          "type": "string",
+          "minLength": 1
+        },
+        "probe_days": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "country_days": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "daily_changes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "country_daily_changes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "range_comparison": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema_version",
+        "source_attribution",
+        "source_file",
+        "normalized_sha256",
+        "source_manifest",
+        "share_basis",
+        "probe_days",
+        "country_days",
+        "daily_changes",
+        "country_daily_changes",
+        "range_comparison"
+      ],
+      "additionalProperties": true
+    },
+    "RustScoreFactor": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "contribution": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "weight",
+        "contribution"
+      ],
+      "additionalProperties": true
+    },
+    "RustEvidenceScore": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "available_weight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.000001
+        },
+        "factors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RustScoreFactor"
+          }
+        }
+      },
+      "required": [
+        "score",
+        "available_weight",
+        "factors"
+      ],
+      "additionalProperties": true
+    },
+    "RustSignal": {
+      "type": "object",
+      "properties": {
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date_utc": {
+          "type": "string",
+          "format": "date"
+        },
+        "probe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "median",
+            "online_shift",
+            "offline_shift",
+            "tail_divergence",
+            "hop_change"
+          ]
+        },
+        "unit": {
+          "enum": [
+            "ms",
+            "hops"
+          ]
+        },
+        "detection_mode": {
+          "enum": [
+            "prior_only",
+            "retrospective"
+          ]
+        },
+        "baseline": {
+          "type": "number",
+          "minimum": 0
+        },
+        "current": {
+          "type": "number",
+          "minimum": 0
+        },
+        "history_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "samples": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "persistence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidence_score": {
+          "$ref": "#/definitions/RustEvidenceScore"
+        }
+      },
+      "required": [
+        "path_id",
+        "date_utc",
+        "probe_id",
+        "kind",
+        "unit",
+        "detection_mode",
+        "baseline",
+        "current",
+        "history_points",
+        "samples",
+        "persistence",
+        "evidence_score"
+      ],
+      "additionalProperties": true
+    },
+    "RustAdvancedReport": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "type": "object"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RustSignal"
+          }
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "start_utc": {
+                "type": "string",
+                "format": "date"
+              },
+              "end_utc": {
+                "type": "string",
+                "format": "date"
+              },
+              "kind": {
+                "enum": [
+                  "missing_coverage",
+                  "declining_samples"
+                ]
+              },
+              "baseline_samples": {
+                "type": "number",
+                "minimum": 0
+              },
+              "observed_samples": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "history_points": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "path_id",
+              "start_utc",
+              "end_utc",
+              "kind",
+              "baseline_samples",
+              "observed_samples",
+              "history_points"
+            ],
+            "additionalProperties": true
+          }
+        },
+        "clusters": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "config",
+        "signals",
+        "coverage",
+        "clusters"
+      ],
+      "additionalProperties": true
+    },
+    "ApiPaths": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "$ref": "#/definitions/RustPathReport"
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiCoverage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "rows": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "measurement_points": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "rows",
+                    "measurement_points"
+                  ],
+                  "additionalProperties": true
+                },
+                "daily_coverage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "probe_country_coverage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              },
+              "required": [
+                "summary"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiComparison": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "type": "object",
+                  "properties": {
+                    "matched_country_days": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "matched_country_days"
+                  ],
+                  "additionalProperties": true
+                },
+                "comparisons": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date_utc": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "probe_country": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "date_utc",
+                      "probe_country"
+                    ],
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "required": [
+                "summary",
+                "comparisons"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiEvaluation": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "evaluation_design": {
+                  "type": "object",
+                  "properties": {
+                    "eligible_path_series": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "eligible_path_series"
+                  ],
+                  "additionalProperties": true
+                },
+                "results": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "evaluation_design",
+                "results"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiQuality": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "summary": {
+                  "type": "object"
+                },
+                "daily_coverage": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "quantile_scope": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "summary",
+                "daily_coverage",
+                "quantile_scope"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiMethodology": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "latency": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "anomalies": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "incidents": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_comparison": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "geography": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "latency",
+                "anomalies",
+                "incidents",
+                "source_comparison",
+                "geography"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "RustIncident": {
+      "type": "object",
+      "properties": {
+        "incident_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "probe_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_start_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_end_utc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_days": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "baseline_median_rtt_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "peak_median_rtt_ms": {
+          "type": "number",
+          "minimum": 0
+        },
+        "recovery_status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "incident_id",
+        "path_id",
+        "probe_id",
+        "target",
+        "candidate_start_utc",
+        "candidate_end_utc",
+        "candidate_days",
+        "baseline_median_rtt_ms",
+        "peak_median_rtt_ms",
+        "recovery_status"
+      ],
+      "additionalProperties": true
+    },
+    "ApiAnomalyPage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiPage"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/RustAnomaly"
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiIncidentPage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiPage"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/RustIncident"
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiPathChangePage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiPage"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/RustPathChange"
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiRouteEventPage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiPage"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/GoRouteEvent"
+                  }
+                }
+              },
+              "required": [
+                "items"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiCountryCoverage": {
+      "type": "object",
+      "properties": {
+        "country_code": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "measurement_points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observations": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "country_code",
+        "measurement_points",
+        "observations"
+      ],
+      "additionalProperties": false
+    },
+    "ApiMapCoverage": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ApiCountryCoverage"
+              }
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiSource": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "geocables"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "analysis_report": {
+              "type": "string"
+            },
+            "coverage_report": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "available",
+            "analysis_report",
+            "coverage_report"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "const": "ripe-atlas"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "role": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "available",
+            "role"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ApiSources": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ApiSource"
+              }
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    }
+  }
+}

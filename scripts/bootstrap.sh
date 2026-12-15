@@ -16,6 +16,7 @@ if [[ ! "$max_bytes" =~ ^[0-9]+$ ]] || (( max_bytes < 1 || max_bytes > 200000000
   exit 1
 fi
 
+(cd packages/contracts && pnpm install --frozen-lockfile)
 (cd web && pnpm install --frozen-lockfile)
 uv sync --project research --frozen
 go mod download

@@ -1,3 +1,4 @@
+import { parseApiResponse } from "@observatory/contracts";
 import worldMap from "@/data/world-countries-110m.json";
 import { io } from "next/cache";
 import Link from "next/link";
@@ -341,7 +342,7 @@ async function loadReports() {
         throw new Error(
           `Analytics API request failed for ${endpoint} (${response.status}).`,
         );
-      const payload = (await response.json()) as { data: T | null };
+      const payload = parseApiResponse<T | null>(endpoint, await response.json());
       return payload.data;
     };
     const [analysis, coverage, paths, eventPage, crossSource, evaluation] =

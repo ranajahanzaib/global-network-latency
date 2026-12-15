@@ -26,13 +26,41 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
+          cache-dependency-path: |
+            web/pnpm-lock.yaml
+            packages/contracts/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: packages/contracts
       - run: pnpm install --frozen-lockfile
         working-directory: web
       - run: pnpm lint
         working-directory: web
       - run: pnpm build
         working-directory: web
+
+  contracts:
+    name: Shared contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: packages/contracts/pnpm-lock.yaml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: analytics
+      - run: pnpm install --frozen-lockfile
+        working-directory: packages/contracts
+      - run: pnpm check
+        working-directory: packages/contracts
+      - run: pnpm test
+        working-directory: packages/contracts
 
   go:
     name: Go collectors
@@ -43,7 +71,7 @@ jobs:
         with:
           go-version: stable
           cache-dependency-path: go.mod
-      - run: test -z "$(gofmt -l cmd internal)"
+      - run: test -z "$(gofmt -l cmd internal packages/contracts)"
       - run: go test ./...
       - run: go build ./cmd/geocables-collect ./cmd/ripe-collect
 

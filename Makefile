@@ -84,11 +84,13 @@ build:
 	go build -o build/analytics-api ./cmd/analytics-api
 
 lint:
-	test -z "$$(gofmt -l cmd internal)"
+	test -z "$$(gofmt -l cmd internal packages/contracts)"
+	cd packages/contracts && pnpm check
 	cd web && pnpm lint
 	cd analytics && cargo fmt --check
 
 test:
 	go test ./...
 	cd analytics && cargo test
+	cd packages/contracts && pnpm test
 	uv run --project research python -m unittest discover -s research
