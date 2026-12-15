@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use std::io::Read;
 
 pub mod exit_networks;
+pub mod incident_lifecycle;
 pub mod path;
 pub mod path_evidence;
 
@@ -90,6 +91,7 @@ pub struct IncidentConfig {
     pub recovery_confirmation_days: usize,
     pub recovery_absolute_tolerance_ms: f64,
     pub recovery_relative_tolerance: f64,
+    pub improvement_fraction: f64,
     pub minimum_samples_per_day: u64,
 }
 
@@ -100,6 +102,7 @@ impl Default for IncidentConfig {
             recovery_confirmation_days: 3,
             recovery_absolute_tolerance_ms: 10.0,
             recovery_relative_tolerance: 0.2,
+            improvement_fraction: 0.5,
             minimum_samples_per_day: 5,
         }
     }
@@ -111,6 +114,7 @@ pub struct IncidentConfigOutput {
     pub recovery_confirmation_days: usize,
     pub recovery_absolute_tolerance_ms: f64,
     pub recovery_relative_tolerance: f64,
+    pub improvement_fraction: f64,
     pub minimum_samples_per_day: u64,
 }
 
@@ -121,6 +125,7 @@ impl From<IncidentConfig> for IncidentConfigOutput {
             recovery_confirmation_days: c.recovery_confirmation_days,
             recovery_absolute_tolerance_ms: c.recovery_absolute_tolerance_ms,
             recovery_relative_tolerance: c.recovery_relative_tolerance,
+            improvement_fraction: c.improvement_fraction,
             minimum_samples_per_day: c.minimum_samples_per_day,
         }
     }
@@ -142,6 +147,13 @@ pub struct IncidentEvidence {
     pub recovery_start_utc: Option<String>,
     pub recovery_end_utc: Option<String>,
     pub recovery_median_rtt_ms: Option<f64>,
+    pub state: incident_lifecycle::IncidentState,
+    pub confirmed: bool,
+    pub source_country: String,
+    pub affected_probe_ids: Vec<String>,
+    pub paths: Vec<incident_lifecycle::PathIncidentEvidence>,
+    pub state_history: Vec<incident_lifecycle::IncidentTransition>,
+    pub summary: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -406,135 +418,16 @@ pub fn analyze(
     (summary, anomalies)
 }
 
-/// Groups sustained latency candidates and looks for a later, consecutive
-/// return to the incident's pre-change baseline range.
+/// Return confirmed candidates, including deterministic cross-path merges.
 pub fn group_persistent_incidents(
     observations: &[LatencyObservation],
     anomalies: &[AnomalyEvidence],
     config: IncidentConfig,
 ) -> Vec<IncidentEvidence> {
-    let mut candidates: BTreeMap<String, Vec<&AnomalyEvidence>> = BTreeMap::new();
-    let mut source_series: BTreeMap<String, Vec<&LatencyObservation>> = BTreeMap::new();
-    for anomaly in anomalies {
-        candidates
-            .entry(anomaly.path_id.clone())
-            .or_default()
-            .push(anomaly);
-    }
-    for observation in observations {
-        source_series
-            .entry(path_id(observation))
-            .or_default()
-            .push(observation);
-    }
-
-    let mut incidents = Vec::new();
-    for (path, mut rows) in candidates {
-        rows.sort_by(|a, b| a.observation_date_utc.cmp(&b.observation_date_utc));
-        let mut start = 0;
-        while start < rows.len() {
-            let mut end = start + 1;
-            while end < rows.len()
-                && is_next_day(
-                    &rows[end - 1].observation_date_utc,
-                    &rows[end].observation_date_utc,
-                )
-            {
-                end += 1;
-            }
-            let run = &rows[start..end];
-            if run.len() >= config.minimum_candidate_days {
-                let first = run[0];
-                let last = run[run.len() - 1];
-                let peak = run
-                    .iter()
-                    .max_by(|a, b| a.current_median_rtt_ms.total_cmp(&b.current_median_rtt_ms))
-                    .copied()
-                    .unwrap_or(first);
-                let mut recovery: Vec<&LatencyObservation> = Vec::new();
-                let mut recovery_start: Option<String> = None;
-                if let Some(series) = source_series.get_mut(&path) {
-                    series.sort_by(|a, b| a.observation_date_utc.cmp(&b.observation_date_utc));
-                    for observation in series.iter().copied().filter(|observation| {
-                        observation.observation_date_utc > last.observation_date_utc
-                    }) {
-                        let is_daily = recovery.last().map_or_else(
-                            || {
-                                is_next_day(
-                                    &last.observation_date_utc,
-                                    &observation.observation_date_utc,
-                                )
-                            },
-                            |previous| {
-                                is_next_day(
-                                    &previous.observation_date_utc,
-                                    &observation.observation_date_utc,
-                                )
-                            },
-                        );
-                        let within_baseline = observation.samples >= config.minimum_samples_per_day
-                            && observation.median_rtt_ms.is_some_and(|value| {
-                                let tolerance = config.recovery_absolute_tolerance_ms.max(
-                                    first.baseline_median_rtt_ms
-                                        * config.recovery_relative_tolerance,
-                                );
-                                (value - first.baseline_median_rtt_ms).abs() <= tolerance
-                            });
-                        if !is_daily || !within_baseline {
-                            recovery.clear();
-                            recovery_start = None;
-                            if within_baseline {
-                                recovery_start = Some(observation.observation_date_utc.clone());
-                                recovery.push(observation);
-                            }
-                        } else {
-                            if recovery.is_empty() {
-                                recovery_start = Some(observation.observation_date_utc.clone());
-                            }
-                            recovery.push(observation);
-                        }
-                        if recovery.len() >= config.recovery_confirmation_days {
-                            break;
-                        }
-                    }
-                }
-                let recovered = recovery.len() >= config.recovery_confirmation_days;
-                incidents.push(IncidentEvidence {
-                    incident_id: format!("{}@{}", path, first.observation_date_utc),
-                    path_id: path.clone(),
-                    probe_id: first.probe_id.clone(),
-                    target: first.target.clone(),
-                    target_country: first.target_country.clone(),
-                    candidate_start_utc: first.observation_date_utc.clone(),
-                    candidate_end_utc: last.observation_date_utc.clone(),
-                    candidate_days: run.len(),
-                    baseline_median_rtt_ms: first.baseline_median_rtt_ms,
-                    peak_median_rtt_ms: peak.current_median_rtt_ms,
-                    recovery_status: if recovered {
-                        "recovered_in_snapshot"
-                    } else {
-                        "no_recovery_evidence_in_snapshot"
-                    },
-                    recovery_start_utc: recovered.then(|| recovery_start.clone()).flatten(),
-                    recovery_end_utc: recovered
-                        .then(|| recovery.last().map(|row| row.observation_date_utc.clone()))
-                        .flatten(),
-                    recovery_median_rtt_ms: recovered.then(|| {
-                        median(
-                            &recovery
-                                .iter()
-                                .filter_map(|row| row.median_rtt_ms)
-                                .collect::<Vec<_>>(),
-                        )
-                        .unwrap_or_default()
-                    }),
-                });
-            }
-            start = end;
-        }
-    }
-    incidents.sort_by(|a, b| a.candidate_start_utc.cmp(&b.candidate_start_utc));
-    incidents
+    incident_lifecycle::assess_incidents(observations, anomalies, config)
+        .into_iter()
+        .filter(|incident| incident.confirmed)
+        .collect()
 }
 
 /// Detects retrospective level shifts using a two-sided CUSUM over daily RTTs.

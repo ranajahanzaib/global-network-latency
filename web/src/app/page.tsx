@@ -54,6 +54,8 @@ type AnalysisReport = {
   incidents?: {
     incident_id: string;
     probe_id: string;
+    affected_probe_ids?: string[];
+    state?: "suspected" | "detected" | "ongoing" | "improving" | "recovered" | "insufficient_data";
     target: string;
     target_country: string;
     candidate_start_utc: string;
@@ -990,8 +992,7 @@ async function Dashboard() {
               <div>
                 <h2>Persistent incident candidates</h2>
                 <p>
-                  Three or more consecutive anomaly days with a snapshot-bounded
-                  recovery check
+                  Overlapping candidate paths and snapshot-bounded recovery evidence
                 </p>
               </div>
               <span className="state-pill">
@@ -1025,14 +1026,17 @@ async function Dashboard() {
                             {formatDate(item.candidate_end_utc)}
                           </b>
                           <span>
-                            {item.candidate_days} consecutive candidate days
+                            {item.candidate_days} observed candidate days
                           </span>
                         </td>
                         <td>
                           <b>
-                            {item.probe_id} → {item.target_country}
+                            {item.probe_id}
+                            {(item.affected_probe_ids?.length ?? 0) > 1
+                              ? ` + ${item.affected_probe_ids!.length - 1} more`
+                              : ""} → {item.target_country}
                           </b>
-                          <span>{item.target}</span>
+                          <span>{item.target}{item.state ? ` · ${item.state.replaceAll("_", " ")}` : ""}</span>
                         </td>
                         <td>
                           <b>
@@ -1071,9 +1075,9 @@ async function Dashboard() {
               </p>
             )}
             <div className="panel-foot">
-              Recovery requires three consecutive adequately sampled days within
-              the configured baseline tolerance. No recovery evidence does not
-              mean an incident is still active.
+              Recovery requires consecutive adequately sampled days within
+              the configured baseline tolerance. Missing evidence does not
+              establish that an incident is active.
             </div>
           </section>
 
