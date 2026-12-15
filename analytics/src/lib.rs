@@ -2,11 +2,13 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::Read;
 
+pub mod advanced;
 pub mod baseline;
 pub mod exit_networks;
 pub mod incident_lifecycle;
 pub mod path;
 pub mod path_evidence;
+pub mod segmentation;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct LatencyObservation {
