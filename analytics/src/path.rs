@@ -79,6 +79,8 @@ pub struct PathChangeCandidate {
     pub before: PathFingerprint,
     pub after: PathFingerprint,
     pub similarity: PathSimilarity,
+    pub asn_transition_comparison: crate::path_evidence::TransitionComparison,
+    pub signature_comparisons: crate::path_evidence::SignatureComparisons,
     pub classification: &'static str,
 }
 
@@ -121,13 +123,19 @@ pub fn fingerprint(trace: &AtlasTrace, level: FingerprintLevel) -> PathFingerpri
 }
 
 pub fn compare(before: &PathFingerprint, after: &PathFingerprint) -> PathSimilarity {
-    let left = tokens(&before.canonical);
-    let right = tokens(&after.canonical);
+    let mut result = compare_canonical(&before.canonical, &after.canonical);
+    result.hop_count_difference = after.hop_count as isize - before.hop_count as isize;
+    result
+}
+
+pub fn compare_canonical(before: &str, after: &str) -> PathSimilarity {
+    let left = tokens(before);
+    let right = tokens(after);
     let longest = left.len().max(right.len());
     let distance = edit_distance(&left, &right);
     let lcs = lcs_length(&left, &right);
-    let left_set: BTreeSet<_> = left.iter().filter(|token| token.as_str() != "?").collect();
-    let right_set: BTreeSet<_> = right.iter().filter(|token| token.as_str() != "?").collect();
+    let left_set: BTreeSet<_> = left.iter().filter(|token| !token.ends_with('?')).collect();
+    let right_set: BTreeSet<_> = right.iter().filter(|token| !token.ends_with('?')).collect();
     let union = left_set.union(&right_set).count();
     let intersection = left_set.intersection(&right_set).count();
     PathSimilarity {
@@ -148,13 +156,21 @@ pub fn compare(before: &PathFingerprint, after: &PathFingerprint) -> PathSimilar
         } else {
             intersection as f64 / union as f64
         },
-        hop_count_difference: after.hop_count as isize - before.hop_count as isize,
+        hop_count_difference: right.len() as isize - left.len() as isize,
     }
 }
 
 pub fn find_path_changes(
     traces: &[AtlasTrace],
     level: FingerprintLevel,
+) -> Vec<PathChangeCandidate> {
+    find_path_changes_with_locations(traces, level, None)
+}
+
+pub fn find_path_changes_with_locations(
+    traces: &[AtlasTrace],
+    level: FingerprintLevel,
+    locations: Option<&crate::path_evidence::LocationSnapshot>,
 ) -> Vec<PathChangeCandidate> {
     let mut grouped: BTreeMap<String, Vec<&AtlasTrace>> = BTreeMap::new();
     for trace in traces {
@@ -183,6 +199,12 @@ pub fn find_path_changes(
                 before_timestamp_utc: pair[0].timestamp_utc.clone(),
                 after_timestamp_utc: pair[1].timestamp_utc.clone(),
                 similarity: compare(&before, &after),
+                asn_transition_comparison: crate::path_evidence::compare_transitions(
+                    pair[0], pair[1],
+                ),
+                signature_comparisons: crate::path_evidence::compare_signatures(
+                    pair[0], pair[1], locations,
+                ),
                 before,
                 after,
                 classification: "route_change_candidate",

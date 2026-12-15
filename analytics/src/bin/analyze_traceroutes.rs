@@ -1,6 +1,8 @@
 use analytics::path::{
-    AtlasTrace, FingerprintLevel, PathChangeCandidate, find_path_changes, fingerprint, path_id,
+    AtlasTrace, FingerprintLevel, PathChangeCandidate, find_path_changes_with_locations,
+    fingerprint, path_id,
 };
+use analytics::path_evidence::{LocationSnapshot, TraceEvidence, analyze_trace};
 use serde::Serialize;
 use std::{
     collections::BTreeSet,
@@ -21,6 +23,10 @@ struct Report {
     fingerprint_level: FingerprintLevel,
     summary: Summary,
     path_changes: Vec<PathChangeCandidate>,
+    source_attribution: &'static str,
+    enrichment_source: Option<String>,
+    enrichment_snapshot_utc: Option<String>,
+    trace_evidence: Vec<TraceEvidence>,
 }
 
 #[derive(Serialize)]
@@ -46,13 +52,31 @@ fn run() -> Result<(), Box<dyn Error>> {
         PathBuf::from(args.next().ok_or(
             "usage: cargo run --bin analyze_traceroutes -- <normalized.jsonl> [report.json]",
         )?);
-    let output = args
-        .next()
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("path-analysis.json"));
-    if args.next().is_some() {
-        return Err("too many arguments".into());
+    let mut output = PathBuf::from("path-analysis.json");
+    let mut locations_path = None;
+    let mut output_set = false;
+    while let Some(arg) = args.next() {
+        if arg == "--locations" {
+            if locations_path.is_some() {
+                return Err("duplicate --locations".into());
+            }
+            locations_path = Some(PathBuf::from(
+                args.next().ok_or("--locations requires a JSON file")?,
+            ));
+        } else if !output_set && !arg.starts_with("--") {
+            output = PathBuf::from(arg);
+            output_set = true;
+        } else {
+            return Err("usage: analyze_traceroutes <normalized.jsonl> [report.json] [--locations locations.json]".into());
+        }
     }
+    let locations: Option<LocationSnapshot> = locations_path
+        .map(|path| -> Result<_, Box<dyn Error>> {
+            let snapshot: LocationSnapshot = serde_json::from_reader(File::open(path)?)?;
+            snapshot.validate()?;
+            Ok(snapshot)
+        })
+        .transpose()?;
     let file = File::open(&input)?;
     let mut traces = Vec::new();
     for (line_number, line) in BufReader::new(file).lines().enumerate() {
@@ -67,6 +91,18 @@ fn run() -> Result<(), Box<dyn Error>> {
             )
         })?);
     }
+    if traces
+        .iter()
+        .flat_map(|trace| &trace.hops)
+        .any(|hop| !(1..=255).contains(&hop.position))
+    {
+        return Err("hop positions must be between 1 and 255".into());
+    }
+    if let Some(snapshot) = &locations {
+        for trace in &mut traces {
+            snapshot.enrich(trace);
+        }
+    }
     if traces.is_empty() {
         return Err("input contains no normalized traceroutes".into());
     }
@@ -76,7 +112,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         .iter()
         .map(|trace| fingerprint(trace, level).sha256)
         .collect();
-    let path_changes = find_path_changes(&traces, level);
+    let path_changes = find_path_changes_with_locations(&traces, level, locations.as_ref());
     let mut timestamps: Vec<_> = traces
         .iter()
         .map(|trace| trace.timestamp_utc.as_str())
@@ -91,7 +127,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         }
     });
     let report = Report {
-        schema_version: 1,
+        schema_version: 2,
         generated_at_utc: OffsetDateTime::now_utc().format(&Rfc3339)?,
         source_file: input
             .file_name()
@@ -109,6 +145,13 @@ fn run() -> Result<(), Box<dyn Error>> {
             last_trace_utc: timestamps.last().unwrap_or(&"").to_string(),
         },
         path_changes,
+        source_attribution: "RIPE Atlas https://atlas.ripe.net/",
+        enrichment_source: locations.as_ref().map(|l| l.source.clone()),
+        enrichment_snapshot_utc: locations.as_ref().map(|l| l.snapshot_utc.clone()),
+        trace_evidence: traces
+            .iter()
+            .map(|trace| analyze_trace(trace, locations.as_ref()))
+            .collect(),
     };
     atomic_json(&output, &report)?;
     println!(

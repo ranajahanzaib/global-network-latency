@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use std::io::Read;
 
 pub mod path;
+pub mod path_evidence;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct LatencyObservation {
