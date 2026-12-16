@@ -23,8 +23,10 @@ If an environment file already exists, ensure its `OBSERVATORY_DATA_DIR`
 points to the same directory. The application resolves relative paths from
 `web/`. Other Make targets default to `data`; pass `DATA_DIR` where supported.
 
-To normalize an existing raw GeoCables CSV without downloading it again, use
-`make backfill DATASET=daily INPUT=data/raw/snapshot.csv`. Supported datasets
-are `daily`, `events`, and `exit-networks`. This local target does not fetch
-historical mirrors. See [ingestion](ingestion.md) for collector limits and
-[deployment](deployment.md) for release limitations.
+To retrieve a date-bounded historical snapshot from a public mirror, use
+`make backfill SOURCE=zenodo DATASET=daily START=2026-06-02 STOP=2026-11-21`
+or select `SOURCE=huggingface` for data published there. The available datasets
+and date ranges vary by mirror and are checked against the source manifest.
+To normalize an existing raw CSV without downloading it, use
+`make backfill DATASET=daily INPUT=data/raw/snapshot.csv`. See
+[ingestion](ingestion.md) for source coverage and archive limits.

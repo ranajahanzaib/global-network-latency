@@ -4,7 +4,7 @@ This is a local research prototype. Its current outputs and unavailable capabili
 
 - The interface is not connected to a hosted API and does not show live network status.
 - Source data and generated reports are local and ignored by Git. A bounded RIPE Atlas collector and a country/day comparison are implemented; the current local comparison uses one public ping measurement and a four-day window. It is a service-cohort comparison, not evidence that the same probes or routes agree. No source data is included in the repository.
-- The current observation window is limited to the retrieved GeoCables daily snapshot; a full historical backfill is not configured.
+- Historical GeoCables backfills are bounded by the currently published mirror versions and their declared date coverage; they do not reconstruct dates absent from those source files.
 - The source provides daily aggregates, not raw packet observations. Some quantiles are missing and are preserved as null.
 - Probe coordinates and intermediate router addresses are not published in the GeoCables snapshot. The map shows country-level probe counts only; it does not infer precise locations or physical routes.
 - The current Rust method is a heuristic candidate detector. It has not been calibrated or backtested against labeled incidents and is not causal evidence of a routing fault, outage, or cable break.
