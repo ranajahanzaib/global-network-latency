@@ -73,6 +73,8 @@ go run ./cmd/geocables-collect -dataset exit-networks
 
 Each download defaults to a 200 MB ceiling; the raw archive is capped at 5 GB in total. To normalize an existing raw snapshot without downloading it again, pass `-input path/to/snapshot.csv` and select its dataset. Artifacts are written under ignored `data/`.
 
+For historical GeoCables data, use `make backfill SOURCE=zenodo DATASET=daily START=2026-06-02 STOP=2026-11-21` or choose the Hugging Face mirror. The command checks source coverage and archive limits before downloading, then writes a source manifest with checksums and the observed date range. See [ingestion](docs/ingestion.md) for examples and mirror coverage.
+
 Fetch an existing RIPE Atlas measurement over a finite interval:
 
 ```sh

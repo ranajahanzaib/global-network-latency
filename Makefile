@@ -1,6 +1,9 @@
 .PHONY: setup backfill deploy exit-networks dev dev-api api ingest ingest-ripe normalize analytics paths inspect compare-sources parquet evaluate evaluate-snapshot build lint test
 DATASET ?= daily
 INPUT ?=
+SOURCE ?=
+START ?=
+STOP ?=
 OUTPUT ?= data/analysis/report.json
 DATA_DIR ?= data
 API_ADDR ?= 127.0.0.1:8787
@@ -33,8 +36,12 @@ ingest-ripe:
 	go run ./cmd/ripe-collect -kind $(RIPE_KIND) -measurement-id $(RIPE_MEASUREMENT_ID) -start "$(RIPE_START)" -stop "$(RIPE_STOP)"
 
 backfill:
-	@test -n "$(INPUT)" || (echo "Set INPUT to an existing raw GeoCables CSV snapshot"; exit 2)
-	$(MAKE) normalize DATASET="$(DATASET)" INPUT="$(INPUT)"
+	@if [ -n "$(INPUT)" ]; then \
+		$(MAKE) normalize DATASET="$(DATASET)" INPUT="$(INPUT)"; \
+	else \
+		test -n "$(SOURCE)" -a -n "$(START)" -a -n "$(STOP)" || (echo "Set SOURCE=zenodo or huggingface, START=YYYY-MM-DD, and STOP=YYYY-MM-DD"; exit 2); \
+		go run ./cmd/geocables-collect -source "$(SOURCE)" -dataset "$(DATASET)" -start "$(START)" -stop "$(STOP)" -out "$(DATA_DIR)"; \
+	fi
 
 normalize:
 	@test -n "$(INPUT)" || (echo "Set INPUT to an existing raw CSV snapshot"; exit 2)

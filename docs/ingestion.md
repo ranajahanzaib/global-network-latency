@@ -2,7 +2,11 @@
 
 ## GeoCables snapshots
 
-The Go collector retrieves the public daily latency CSV from `geocables.com` over HTTPS. It accepts only that source host, follows redirects only when they remain on the same HTTPS host, uses a bounded request timeout, and rejects responses that exceed the configured byte limit. The default per-snapshot limit is 200,000,000 bytes; the hard ceiling across archived raw snapshots is 5,000,000,000 bytes. The collector checks existing raw archive size before starting a request. It does not fetch the full Zenodo history.
+The Go collector retrieves current daily latency, route-event, and exit-network CSVs from `geocables.com` over HTTPS. It accepts only that source host, follows redirects only when they remain on the same HTTPS host, uses a bounded request timeout, and rejects responses that exceed the configured byte limit. The default per-snapshot limit is 200,000,000 bytes; the hard ceiling across archived raw snapshots is 5,000,000,000 bytes. The collector checks existing raw archive size before starting a request.
+
+Historical backfills use the published Hugging Face snapshot or the versioned Zenodo record. Zenodo currently publishes daily latency and route events. The Hugging Face manifest lists daily latency, route events, and exit-network observations. The collector reads each mirror's manifest and pins the selected file to a revision before downloading. Requested dates are inclusive. If a mirror declares that the requested interval falls outside its coverage, the command stops before downloading the CSV. For files without a declared coverage interval, it filters the downloaded rows and reports the dates actually present.
+
+The downloaded mirror file is kept under `data/raw/` and its SHA-256 is recorded. Only rows within the requested range are normalized. The manifest records the mirror URL and version, requested and observed date bounds, byte count, row counts, attribution, and license. The same per-file and cumulative archive limits apply.
 
 Run from the repository root:
 
@@ -23,6 +27,16 @@ go run ./cmd/geocables-collect -dataset daily
 go run ./cmd/geocables-collect -dataset events
 go run ./cmd/geocables-collect -dataset exit-networks
 ```
+
+Backfill an inclusive date range from one of the mirrors:
+
+```sh
+make backfill SOURCE=zenodo DATASET=daily START=2026-06-02 STOP=2026-11-21
+make backfill SOURCE=huggingface DATASET=daily START=2026-12-06 STOP=2026-12-16
+make backfill SOURCE=huggingface DATASET=events START=2026-12-01 STOP=2026-12-16
+```
+
+The archive's dataset and date coverage can change between versions. Check the current manifest coverage before selecting a range. For an offline raw CSV, keep using `make backfill DATASET=daily INPUT=data/raw/snapshot.csv`.
 
 `daily` produces normalized CSV; `events` and `exit-networks` produce normalized JSON Lines. The event records remain labeled as upstream GeoCables detections, separate from analysis produced by this project. Egress shares remain scoped to the published measurement point and must not be described as country-wide market share.
 

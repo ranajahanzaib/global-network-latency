@@ -21,28 +21,45 @@ import (
 const maxAllowedBytes int64 = 5_000_000_000
 
 type manifest struct {
-	Source       string    `json:"source"`
-	Dataset      string    `json:"dataset"`
-	FetchedAtUTC time.Time `json:"fetched_at_utc"`
-	SHA256       string    `json:"sha256"`
-	Bytes        int64     `json:"bytes"`
-	RowsRead     uint64    `json:"rows_read"`
-	RowsRejected uint64    `json:"rows_rejected"`
-	RowsWritten  uint64    `json:"rows_written"`
-	License      string    `json:"license"`
-	Attribution  string    `json:"attribution"`
+	Source           string    `json:"source"`
+	Dataset          string    `json:"dataset"`
+	FetchedAtUTC     time.Time `json:"fetched_at_utc"`
+	SHA256           string    `json:"sha256"`
+	Bytes            int64     `json:"bytes"`
+	RowsRead         uint64    `json:"rows_read"`
+	RowsRejected     uint64    `json:"rows_rejected"`
+	RowsWritten      uint64    `json:"rows_written"`
+	License          string    `json:"license"`
+	Attribution      string    `json:"attribution"`
+	SourceMirror     string    `json:"source_mirror,omitempty"`
+	SourceURL        string    `json:"source_url,omitempty"`
+	SourceVersion    string    `json:"source_version,omitempty"`
+	RequestedFromUTC string    `json:"requested_from_utc,omitempty"`
+	RequestedToUTC   string    `json:"requested_to_utc,omitempty"`
+	ObservedFromUTC  string    `json:"observed_from_utc,omitempty"`
+	ObservedToUTC    string    `json:"observed_to_utc,omitempty"`
 }
 
 func main() {
 	endpoint := flag.String("url", "", "GeoCables CSV URL (defaults to the selected dataset endpoint)")
 	dataset := flag.String("dataset", "daily", "Dataset: daily, events, or exit-networks")
 	inputFile := flag.String("input", "", "Normalize an existing raw CSV snapshot without downloading it")
+	backfillSource := flag.String("source", "", "Historical mirror: zenodo or huggingface")
+	backfillStart := flag.String("start", "", "Inclusive UTC start date (YYYY-MM-DD)")
+	backfillStop := flag.String("stop", "", "Inclusive UTC stop date (YYYY-MM-DD)")
 	outDir := flag.String("out", "data", "Directory for immutable raw snapshots and normalized CSV")
 	maxBytes := flag.Int64("max-bytes", 200_000_000, "Maximum download size (hard ceiling: 5,000,000,000 bytes)")
 	flag.Parse()
 	if *inputFile != "" {
 		if err := normalizeFile(*inputFile, *dataset, *outDir, *maxBytes); err != nil {
 			fmt.Fprintln(os.Stderr, "normalization failed:", err)
+			os.Exit(1)
+		}
+		return
+	}
+	if *backfillSource != "" {
+		if err := collectBackfill(*backfillSource, *dataset, *backfillStart, *backfillStop, *outDir, *maxBytes); err != nil {
+			fmt.Fprintln(os.Stderr, "backfill failed:", err)
 			os.Exit(1)
 		}
 		return
