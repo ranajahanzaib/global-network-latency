@@ -1,0 +1,4 @@
+observation_date,probe_city,target_city,target_country,samples,rtt_median_ms,rtt_p90_ms,rtt_min_ms,hops_avg,probe_country,probe_id,target_recheck
+2026-12-01,Almaty,Frankfurt,DE,10,80,100,70,8,KZ,KZ-01,no
+2026-12-02,Almaty,Frankfurt,DE,12,82,102,71,8,KZ,KZ-01,no
+2026-12-03,Almaty,Frankfurt,DE,11,84,104,72,8,KZ,KZ-01,no

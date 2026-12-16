@@ -2,7 +2,7 @@
 
 ## Current state
 
-The supported profile is local development. The Next.js application renders local artifacts; the optional Go API serves existing artifacts on loopback by default. There is no production deployment configuration, hosted API, remote artifact publication, database migration system, or automated release workflow in this repository. The Cloudflare and container profiles described in `PLAN.md` are plans, not available deployment targets.
+The local profile and a Docker Compose compute profile are available. The Next.js application renders local artifacts; the optional Go API serves existing artifacts on loopback by default. Hosted deployment, remote artifact publication, and automated releases are not configured. See [compute containers](compute-containers.md) for the local container workflow.
 
 Build locally with the repository's package managers:
 
