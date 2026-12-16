@@ -1,16 +1,10 @@
 import { parseApiResponse } from "@observatory/contracts";
 import worldMap from "@/data/world-countries-110m.json";
 import { io } from "next/cache";
-import Link from "next/link";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Suspense } from "react";
-
-const sections = [
-  { label: "Overview", href: "/", icon: "◈" },
-  { label: "Latency Explorer", href: "/latency", icon: "⌁" },
-  { label: "Data sources", href: "/#data-status", icon: "▤" },
-];
+import { WorkspaceShell } from "@/components/workspace-shell";
 
 type AnalysisReport = {
   anomalies: {
@@ -475,68 +469,11 @@ async function Dashboard() {
     ...countryCoverage.map((item) => item.measurement_points),
   );
   return (
-    <main className="shell">
-      <aside className="sidebar">
-        <a className="brand" href="#overview" aria-label="Pathwatch overview">
-          <span className="brand-mark">⌁</span>
-          <span>
-            PATHWATCH<small>INTERNET OBSERVATORY</small>
-          </span>
-        </a>
-        <div className="nav-label">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          {sections.map((item, i) => (
-            <Link
-              key={item.label}
-              className={`nav-item ${i === 0 ? "selected" : ""}`}
-              href={item.href}
-              aria-label={item.label}
-            >
-              <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-              {item.label}
-              {i === 0 && <span className="nav-active" />}
-            </Link>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="source-card">
-            <div className="eyebrow">OBSERVATION STATUS</div>
-            <div className="source-line">
-              <span
-                className={`status-dot ${hasSnapshot ? "connected" : "muted"}`}
-              />
-              {hasSnapshot
-                ? "Historical snapshot loaded"
-                : "No source data loaded"}
-            </div>
-            <p>
-              {hasSnapshot
-                ? "Local analysis artifacts are available."
-                : "Collect and analyze a dataset to populate this workspace."}
-            </p>
-            <a href="#data-status">
-              View data sources <span>↗</span>
-            </a>
-          </div>
-          <div className="sidebar-foot">
-            RESEARCH WORKSPACE <span>v0.1 · DEVELOPMENT</span>
-          </div>
-        </div>
-      </aside>
-
-      <section className="main-area" id="overview">
-        <header className="topbar">
-          <div className="breadcrumb">
-            Observatory <span>/</span> <b>Overview</b>
-          </div>
-          <div className="top-actions">
-            <span className="utc">◷ &nbsp;TIMES DISPLAYED IN UTC</span>
-            <div className="avatar" aria-label="Public workspace">
-              PW
-            </div>
-          </div>
-        </header>
-        <div className="content">
+    <WorkspaceShell
+      title="Overview"
+      description="Summary of local latency, route events, geographic coverage, and analysis artifacts."
+      dataAvailable={hasSnapshot}
+    >
           <div className="page-heading">
             <div>
               <div className="eyebrow kicker">GLOBAL NETWORK INTELLIGENCE</div>
@@ -1406,8 +1343,6 @@ async function Dashboard() {
               Measurements and analysis will be attributed to their sources.
             </span>
           </footer>
-        </div>
-      </section>
-    </main>
+      </WorkspaceShell>
   );
 }

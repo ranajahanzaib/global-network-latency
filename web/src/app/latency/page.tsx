@@ -1,7 +1,7 @@
 import { parseApiResponse, type ApiLatency, type ApiLatencyOptions } from "@observatory/contracts";
 import { io } from "next/cache";
-import Link from "next/link";
 import { Suspense } from "react";
+import { WorkspaceShell } from "@/components/workspace-shell";
 
 type Options = ApiLatencyOptions["data"];
 type Series = ApiLatency["data"];
@@ -228,66 +228,11 @@ async function LatencyDashboard({
   const unit = metric === "hops" ? "hops" : "ms";
 
   return (
-    <main className="shell">
-      <aside className="sidebar">
-        <Link className="brand" href="/" aria-label="Pathwatch overview">
-          <span className="brand-mark">⌁</span>
-          <span>
-            PATHWATCH<small>INTERNET OBSERVATORY</small>
-          </span>
-        </Link>
-        <div className="nav-label">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          <Link className="nav-item" href="/" aria-label="Overview">
-            <span className="nav-icon" aria-hidden="true">◈</span>Overview
-          </Link>
-          <Link
-            className="nav-item selected"
-            href="/latency"
-            aria-label="Latency Explorer"
-            aria-current="page"
-          >
-            <span className="nav-icon" aria-hidden="true">⌁</span>Latency Explorer
-            <span className="nav-active" />
-          </Link>
-          <Link className="nav-item" href="/#data-status" aria-label="Data sources">
-            <span className="nav-icon" aria-hidden="true">▤</span>Data sources
-          </Link>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="source-card">
-            <div className="eyebrow">OBSERVATION STATUS</div>
-            <div className="source-line">
-              <span
-                className={`status-dot ${series ? "connected" : "muted"}`}
-              />
-              {series ? "Historical snapshot loaded" : "No matching snapshot"}
-            </div>
-            <p>Daily GeoCables aggregates. Times are UTC.</p>
-            <Link href="/#data-status">
-              View data sources <span>↗</span>
-            </Link>
-          </div>
-          <div className="sidebar-foot">
-            RESEARCH WORKSPACE <span>v0.1 · DEVELOPMENT</span>
-          </div>
-        </div>
-      </aside>
-      <section className="main-area">
-        <header className="topbar">
-          <div className="breadcrumb">
-            <Link href="/">Observatory</Link>
-            <span>/</span>
-            <b>Latency Explorer</b>
-          </div>
-          <div className="top-actions">
-            <span className="utc">◷ &nbsp;TIMES DISPLAYED IN UTC</span>
-            <div className="avatar" aria-label="Public workspace">
-              PW
-            </div>
-          </div>
-        </header>
-        <div className="content">
+    <WorkspaceShell
+      title="Latency Explorer"
+      description="Daily GeoCables aggregates filtered by measurement point, destination, date, and metric."
+      dataAvailable={Boolean(series)}
+    >
           <div className="page-heading">
             <div>
               <div className="eyebrow kicker">HISTORICAL PATH PERFORMANCE</div>
@@ -494,8 +439,6 @@ async function LatencyDashboard({
               Source measurements and derived aggregates are labeled separately.
             </span>
           </footer>
-        </div>
-      </section>
-    </main>
+      </WorkspaceShell>
   );
 }
