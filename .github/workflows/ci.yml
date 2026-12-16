@@ -107,3 +107,10 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked --project research
       - run: uv run --locked --project research python -m unittest discover -s research -v
+
+  compute:
+    name: Compute containers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./infra/docker/smoke.sh

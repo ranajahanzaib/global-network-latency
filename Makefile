@@ -1,4 +1,4 @@
-.PHONY: setup backfill deploy exit-networks dev dev-api api ingest ingest-ripe normalize analytics paths inspect compare-sources parquet evaluate evaluate-snapshot build lint test
+.PHONY: setup backfill deploy exit-networks dev dev-api api ingest ingest-ripe normalize analytics paths inspect compare-sources parquet evaluate evaluate-snapshot build lint test compute-build compute-up compute-smoke
 DATASET ?= daily
 INPUT ?=
 SOURCE ?=
@@ -81,6 +81,15 @@ evaluate-snapshot:
 
 deploy:
 	cd web && pnpm build && pnpm start --hostname 127.0.0.1
+
+compute-build:
+	docker compose -f infra/docker/compose.yaml build api
+
+compute-up:
+	docker compose -f infra/docker/compose.yaml up -d --no-build api
+
+compute-smoke:
+	./infra/docker/smoke.sh
 
 build:
 	cd web && pnpm build
