@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/ranajahanzaib/global-network-latency/internal/archive"
+	"github.com/ranajahanzaib/global-network-latency/internal/incremental"
 	"github.com/ranajahanzaib/global-network-latency/internal/ripe"
 )
 
@@ -48,7 +49,24 @@ func main() {
 	probes := flag.String("probe-ids", "", "Optional comma-separated probe IDs")
 	outDir := flag.String("out", "data", "Directory for raw and normalized snapshots")
 	maxBytes := flag.Int64("max-bytes", 25_000_000, "Maximum response size (hard archive ceiling: 5,000,000,000 bytes)")
+	incDir := flag.String("incremental-dir", "", "Persist incremental runs and checkpoints in this directory")
+	input := flag.String("input", "", "Process an existing raw snapshot in incremental mode")
 	flag.Parse()
+	if *input != "" {
+		if *incDir == "" || (*kind != "ping" && *kind != "traceroute") || *measurement == 0 || *maxBytes < 1 || *maxBytes > archive.RawLimitBytes {
+			fatal(fmt.Errorf("input requires incremental-dir, kind, measurement-id and a valid size limit"))
+		}
+		info, err := os.Stat(*input)
+		if err != nil || !info.Mode().IsRegular() || info.Size() > *maxBytes {
+			fatal(fmt.Errorf("invalid or oversized input"))
+		}
+		path, err := incremental.Process(*incDir, fmt.Sprintf("ripe/%s/%d", *kind, *measurement), *input)
+		if err != nil {
+			fatal(err)
+		}
+		fmt.Println(path)
+		return
+	}
 	start, err := parseTime(*startText)
 	if err != nil {
 		fatal(err)
@@ -57,7 +75,7 @@ func main() {
 	if err != nil {
 		fatal(err)
 	}
-	if err := collect(*kind, *measurement, start, stop, *probes, *outDir, *maxBytes); err != nil {
+	if err := collect(*kind, *measurement, start, stop, *probes, *outDir, *maxBytes, *incDir); err != nil {
 		fatal(err)
 	}
 }
@@ -78,7 +96,7 @@ func parseTime(value string) (time.Time, error) {
 	return t.UTC(), nil
 }
 
-func collect(kind string, measurement uint64, start, stop time.Time, probes, outDir string, maxBytes int64) error {
+func collect(kind string, measurement uint64, start, stop time.Time, probes, outDir string, maxBytes int64, incDir string) error {
 	if kind != "ping" && kind != "traceroute" {
 		return fmt.Errorf("-kind must be ping or traceroute")
 	}
@@ -162,6 +180,14 @@ func collect(kind string, measurement uint64, start, stop time.Time, probes, out
 	defer resp.Body.Close()
 	if resp.ContentLength > maxBytes {
 		return fmt.Errorf("source advertises %d bytes, limit is %d", resp.ContentLength, maxBytes)
+	}
+	if incDir != "" {
+		path, err := incremental.ArchiveAndProcess(incDir, filepath.Join(outDir, "raw"), fmt.Sprintf("ripe/%s/%d", kind, measurement), resp.Body, maxBytes, probeCountries)
+		if err != nil {
+			return err
+		}
+		fmt.Println(path)
+		return nil
 	}
 	rawDir, normDir := filepath.Join(outDir, "raw"), filepath.Join(outDir, "normalized")
 	if err := os.MkdirAll(rawDir, 0755); err != nil {

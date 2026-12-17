@@ -65,3 +65,54 @@ Rows are streamed through source-specific parsers. The GeoCables latency adapter
 Successful runs preserve source data under `data/raw/` and write normalized CSV or JSON Lines under `data/normalized/`. Filenames include the UTC fetch time. A JSON manifest records byte count, SHA-256, rows read/rejected/written, fetch time, source, and available attribution/license information. Temporary files are renamed only after parsing and validation succeed.
 
 The source rows are daily aggregates. They are not packet-level samples, and the adapter does not infer missing observations. GeoCables publishes this dataset under CC BY 4.0; derived publications must retain attribution: [GeoCables open dataset](https://geocables.com/dataset).
+
+## Incremental ingestion
+
+Both collectors support an opt-in incremental directory. Keep it under the
+ignored `data/` directory. Each source has its own checkpoint and immutable run
+directories. The existing snapshot commands remain available.
+
+```sh
+go run ./cmd/geocables-collect -dataset daily -incremental-dir data/incremental
+go run ./cmd/geocables-collect -dataset events -input data/raw/snapshot.csv \
+  -incremental-dir data/incremental
+go run ./cmd/ripe-collect -kind ping -measurement-id 12345678 \
+  -start 2026-12-01T00:00:00Z -stop 2026-12-02T00:00:00Z \
+  -incremental-dir data/incremental
+go run ./cmd/ripe-collect -kind ping -measurement-id 12345678 \
+  -input data/raw/results.jsonl -incremental-dir data/incremental
+```
+
+Use an actual public measurement ID and existing snapshot paths. Network
+collection archives bounded raw responses under `data/raw/` by content hash.
+Local input is read in place. Mirror backfills can be processed through
+`-input` after collection. Incremental RIPE collection can enrich selected
+probes with country metadata using the existing `-probe-ids` option.
+
+Each source directory contains a `current` pointer to a committed run.
+The run contains `changes.jsonl`, `quarantine.jsonl`, `checkpoint.json` and
+`summary.json`. The summary identifies the source, attribution and raw SHA-256.
+Changes are inserts or revisions and include the observation time and a
+`late` flag when older than the previous run's watermark. A repeated payload
+for the same identity is suppressed, including previously seen revisions.
+Late inserts and revisions are retained for downstream reconciliation. Consumers
+must apply revisions by key in run order. These journals are separate from the
+full normalized snapshot files consumed by existing analytics.
+
+Daily identities use date, probe, target city and target country. Route-event
+identities use detection time, event type, source, target, cable and probe.
+Exit-network identities use date, probe and ASN, with network name distinguishing
+unclassified entries. Atlas identities use measurement, probe, time, address
+family and destination. GeoCables events remain upstream events and daily
+latencies remain aggregates. Quarantined entries include the source, snapshot
+hash, reason and parsed raw fields or text. Record numbers count records, with
+zero reserved for a normalized record whose measurement ID disagrees with the
+requested source.
+
+A directory lock prevents concurrent writers to the same source. A failed run
+does not advance the pointer. After an interrupted process, verify no writer
+is active before removing a stale `.lock` directory. Checkpoints retain
+identities and seen hashes in memory and on disk, so their size grows with
+history. The store is intended for bounded research runs and has no automatic
+compaction or journal replay into the analytics engine. Protect raw and
+quarantine files because source records may contain sensitive addresses.

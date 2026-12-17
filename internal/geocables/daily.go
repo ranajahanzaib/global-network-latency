@@ -28,7 +28,7 @@ type DailyObservation struct {
 
 var dailyColumns = []string{"observation_date", "probe_city", "target_city", "target_country", "samples", "rtt_median_ms", "rtt_p90_ms", "rtt_min_ms", "hops_avg", "probe_country", "probe_id", "target_recheck"}
 
-func ParseDaily(r io.Reader, emit func(DailyObservation) error) (read, rejected uint64, err error) {
+func ParseDaily(r io.Reader, emit func(DailyObservation) error, reject ...func(uint64, []string, error) error) (read, rejected uint64, err error) {
 	cr := csv.NewReader(r)
 	cr.FieldsPerRecord = -1
 	cr.ReuseRecord = true
@@ -53,11 +53,21 @@ func ParseDaily(r io.Reader, emit func(DailyObservation) error) (read, rejected 
 		read++
 		if readErr != nil {
 			rejected++
+			if len(reject) > 0 {
+				if err := reject[0](line, record, readErr); err != nil {
+					return read, rejected, err
+				}
+			}
 			continue
 		}
 		observation, parseErr := parseRecord(record, idx)
 		if parseErr != nil {
 			rejected++
+			if len(reject) > 0 {
+				if err := reject[0](line, record, parseErr); err != nil {
+					return read, rejected, err
+				}
+			}
 			continue
 		}
 		if err := emit(observation); err != nil {

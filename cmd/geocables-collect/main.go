@@ -16,6 +16,7 @@ import (
 
 	"github.com/ranajahanzaib/global-network-latency/internal/archive"
 	"github.com/ranajahanzaib/global-network-latency/internal/geocables"
+	"github.com/ranajahanzaib/global-network-latency/internal/incremental"
 )
 
 const maxAllowedBytes int64 = 5_000_000_000
@@ -49,7 +50,26 @@ func main() {
 	backfillStop := flag.String("stop", "", "Inclusive UTC stop date (YYYY-MM-DD)")
 	outDir := flag.String("out", "data", "Directory for immutable raw snapshots and normalized CSV")
 	maxBytes := flag.Int64("max-bytes", 200_000_000, "Maximum download size (hard ceiling: 5,000,000,000 bytes)")
+	incDir := flag.String("incremental-dir", "", "Persist incremental runs and checkpoints in this directory")
 	flag.Parse()
+	if *incDir != "" && *backfillSource != "" {
+		fmt.Fprintln(os.Stderr, "incremental mode cannot be combined with mirror backfill; process its raw snapshot with -input")
+		os.Exit(2)
+	}
+	if *incDir != "" && *inputFile != "" {
+		info, err := os.Stat(*inputFile)
+		if err != nil || !info.Mode().IsRegular() || *maxBytes < 1 || *maxBytes > maxAllowedBytes || info.Size() > *maxBytes {
+			fmt.Fprintln(os.Stderr, "invalid or oversized input")
+			os.Exit(1)
+		}
+		path, err := incremental.Process(*incDir, "geocables/"+*dataset, *inputFile)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Println(path)
+		return
+	}
 	if *inputFile != "" {
 		if err := normalizeFile(*inputFile, *dataset, *outDir, *maxBytes); err != nil {
 			fmt.Fprintln(os.Stderr, "normalization failed:", err)
@@ -64,7 +84,7 @@ func main() {
 		}
 		return
 	}
-	if err := collect(*endpoint, *dataset, *outDir, *maxBytes); err != nil {
+	if err := collect(*endpoint, *dataset, *outDir, *maxBytes, *incDir); err != nil {
 		fmt.Fprintln(os.Stderr, "collection failed:", err)
 		os.Exit(1)
 	}
@@ -136,7 +156,7 @@ func normalizeFile(input, dataset, outDir string, maxBytes int64) error {
 	return nil
 }
 
-func collect(endpoint, dataset, outDir string, maxBytes int64) error {
+func collect(endpoint, dataset, outDir string, maxBytes int64, incDir string) error {
 	if dataset != "daily" && dataset != "events" && dataset != "exit-networks" {
 		return fmt.Errorf("unsupported dataset %q", dataset)
 	}
@@ -172,6 +192,14 @@ func collect(endpoint, dataset, outDir string, maxBytes int64) error {
 	}
 	if resp.ContentLength > maxBytes {
 		return fmt.Errorf("source advertises %d bytes, limit is %d", resp.ContentLength, maxBytes)
+	}
+	if incDir != "" {
+		path, err := incremental.ArchiveAndProcess(incDir, filepath.Join(outDir, "raw"), "geocables/"+dataset, resp.Body, maxBytes)
+		if err != nil {
+			return err
+		}
+		fmt.Println(path)
+		return nil
 	}
 	if err := os.MkdirAll(outDir, 0755); err != nil {
 		return err
