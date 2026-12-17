@@ -4,6 +4,7 @@ package ripe
 import (
 	"bufio"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -71,7 +72,7 @@ type observationHeader struct {
 	DestinationIP string    `json:"destination_ip,omitempty"`
 }
 
-func ParsePing(r io.Reader, emit func(PingObservation) error) (read, rejected uint64, err error) {
+func ParsePing(r io.Reader, emit func(PingObservation) error, reject ...func(uint64, json.RawMessage, error) error) (read, rejected uint64, err error) {
 	return parseLines(r, func(raw json.RawMessage) error {
 		var v struct {
 			resultHeader
@@ -115,11 +116,14 @@ func ParsePing(r io.Reader, emit func(PingObservation) error) (read, rejected ui
 		if o.Received < len(o.RTTMS) {
 			return fmt.Errorf("received count smaller than successful RTT samples")
 		}
-		return emit(o)
-	})
+		if err := emit(o); err != nil {
+			return emitError{err}
+		}
+		return nil
+	}, reject...)
 }
 
-func ParseTraceroute(r io.Reader, emit func(TraceObservation) error) (read, rejected uint64, err error) {
+func ParseTraceroute(r io.Reader, emit func(TraceObservation) error, reject ...func(uint64, json.RawMessage, error) error) (read, rejected uint64, err error) {
 	return parseLines(r, func(raw json.RawMessage) error {
 		var v struct {
 			resultHeader
@@ -177,8 +181,11 @@ func ParseTraceroute(r io.Reader, emit func(TraceObservation) error) (read, reje
 			}
 			o.Hops = append(o.Hops, h)
 		}
-		return emit(o)
-	})
+		if err := emit(o); err != nil {
+			return emitError{err}
+		}
+		return nil
+	}, reject...)
 }
 
 func header(h resultHeader) (observationHeader, error) {
@@ -188,7 +195,9 @@ func header(h resultHeader) (observationHeader, error) {
 	return observationHeader{MeasurementID: h.MeasurementID, ProbeID: h.ProbeID, TimestampUTC: time.Unix(h.Timestamp, 0).UTC(), AddressFamily: h.AddressFamily, Target: h.Target, DestinationIP: h.DestinationIP}, nil
 }
 
-func parseLines(r io.Reader, parse func(json.RawMessage) error) (read, rejected uint64, err error) {
+type emitError struct{ error }
+
+func parseLines(r io.Reader, parse func(json.RawMessage) error, reject ...func(uint64, json.RawMessage, error) error) (read, rejected uint64, err error) {
 	s := bufio.NewScanner(r)
 	s.Buffer(make([]byte, 64*1024), 8*1024*1024)
 	for s.Scan() {
@@ -198,7 +207,16 @@ func parseLines(r io.Reader, parse func(json.RawMessage) error) (read, rejected 
 		}
 		read++
 		if e := parse(json.RawMessage(line)); e != nil {
+			var fatal emitError
+			if errors.As(e, &fatal) {
+				return read, rejected, fatal.error
+			}
 			rejected++
+			if len(reject) > 0 {
+				if err := reject[0](read, json.RawMessage(line), e); err != nil {
+					return read, rejected, err
+				}
+			}
 			continue
 		}
 	}

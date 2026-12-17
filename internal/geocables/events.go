@@ -33,14 +33,17 @@ type RouteEvent struct {
 
 var routeEventColumns = []string{"detected_at_utc", "event_type", "severity", "source_city", "target_city", "cable_id", "cable_name", "rtt_current_ms", "rtt_baseline_ms", "ratio", "description", "cable_page", "probe_country", "probe_id"}
 
-func ParseRouteEvents(r io.Reader, emit func(RouteEvent) error) (read, rejected uint64, err error) {
+func ParseRouteEvents(r io.Reader, emit func(RouteEvent) error, reject ...func(uint64, []string, error) error) (read, rejected uint64, err error) {
 	return parseRows(r, routeEventColumns, func(row []string, idx map[string]int) error {
 		e, err := parseRouteEvent(row, idx)
 		if err != nil {
 			return err
 		}
-		return emit(e)
-	})
+		if err := emit(e); err != nil {
+			return emitError{err}
+		}
+		return nil
+	}, reject...)
 }
 
 func parseRouteEvent(row []string, idx map[string]int) (RouteEvent, error) {
@@ -115,7 +118,7 @@ type ExitNetwork struct {
 
 var exitColumns = []string{"observation_date", "probe_country", "probe_id", "exit_asn", "exit_network", "traces", "share_pct"}
 
-func ParseExitNetworks(r io.Reader, emit func(ExitNetwork) error) (read, rejected uint64, err error) {
+func ParseExitNetworks(r io.Reader, emit func(ExitNetwork) error, reject ...func(uint64, []string, error) error) (read, rejected uint64, err error) {
 	return parseRows(r, exitColumns, func(row []string, idx map[string]int) error {
 		var n ExitNetwork
 		get := columnGetter(row, idx)
@@ -156,11 +159,16 @@ func ParseExitNetworks(r io.Reader, emit func(ExitNetwork) error) (read, rejecte
 		if err != nil || math.IsNaN(n.SharePercent) || math.IsInf(n.SharePercent, 0) || n.SharePercent < 0 || n.SharePercent > 100 {
 			return fmt.Errorf("invalid share_pct")
 		}
-		return emit(n)
-	})
+		if err := emit(n); err != nil {
+			return emitError{err}
+		}
+		return nil
+	}, reject...)
 }
 
-func parseRows(r io.Reader, required []string, parse func([]string, map[string]int) error) (read, rejected uint64, err error) {
+type emitError struct{ error }
+
+func parseRows(r io.Reader, required []string, parse func([]string, map[string]int) error, reject ...func(uint64, []string, error) error) (read, rejected uint64, err error) {
 	c := csv.NewReader(r)
 	c.FieldsPerRecord = -1
 	c.ReuseRecord = true
@@ -185,10 +193,24 @@ func parseRows(r io.Reader, required []string, parse func([]string, map[string]i
 		read++
 		if readErr != nil {
 			rejected++
+			if len(reject) > 0 {
+				if err := reject[0](read+1, row, readErr); err != nil {
+					return read, rejected, err
+				}
+			}
 			continue
 		}
 		if err := parse(row, idx); err != nil {
+			var fatal emitError
+			if errors.As(err, &fatal) {
+				return read, rejected, fatal.error
+			}
 			rejected++
+			if len(reject) > 0 {
+				if e := reject[0](read+1, row, err); e != nil {
+					return read, rejected, e
+				}
+			}
 		}
 	}
 }
