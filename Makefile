@@ -110,3 +110,13 @@ test:
 	cd analytics && cargo test
 	cd packages/contracts && pnpm test
 	uv run --project research python -m unittest discover -s research
+
+.PHONY: worker-check worker-smoke worker-dev
+worker-check:
+	cd apps/worker && pnpm typecheck
+
+worker-smoke:
+	./infra/cloudflare/smoke.sh
+
+worker-dev:
+	cd apps/worker && pnpm dev

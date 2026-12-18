@@ -1,0 +1,6 @@
+{
+  "name": "observatory-compute-fixture",
+  "main": "../../apps/worker/fixtures/compute.ts",
+  "compatibility_date": "2026-12-18",
+  "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "observatory-artifacts" }]
+}

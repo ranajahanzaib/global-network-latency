@@ -2,7 +2,7 @@
 
 ## Current costs and implementation status
 
-This repository does not provision or use Cloudflare services. R2 publication, D1 metadata, Workers, Queues, scheduled triggers, and Containers are not implemented, so there is no project-specific Cloudflare bill or measured usage to report. A future deployment must price the actual workload against Cloudflare's current [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [R2 pricing](https://developers.cloudflare.com/r2/pricing/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/), and [Containers pricing](https://developers.cloudflare.com/containers/pricing/). Pricing and included allowances can change; verify the provider pages before making a budget commitment.
+The repository includes a locally runnable Worker gateway, D1 migrations, R2 bindings and queue handlers. The release workflow can publish bundles to R2. Cloud resources and hosted compute require separate configuration, and there is no project-specific Cloudflare bill or measured usage to report. A future deployment must price the actual workload against Cloudflare's current [Workers pricing](https://developers.cloudflare.com/workers/platform/pricing/), [R2 pricing](https://developers.cloudflare.com/r2/pricing/), [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), [Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/), and [Containers pricing](https://developers.cloudflare.com/containers/pricing/). Pricing and included allowances can change; verify the provider pages before making a budget commitment.
 
 ## Workload inputs to measure
 
