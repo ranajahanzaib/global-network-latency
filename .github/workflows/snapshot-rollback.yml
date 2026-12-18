@@ -1,0 +1,32 @@
+name: Roll back analytical snapshot
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha256:
+        description: SHA-256 of a previously published bundle
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snapshot-publication
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: snapshot-storage
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore previous pointer
+        env:
+          SNAPSHOT_SHA: ${{ inputs.sha256 }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python infra/release/snapshot_store.py rollback "$SNAPSHOT_SHA"
