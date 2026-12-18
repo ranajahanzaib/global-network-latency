@@ -1,0 +1,30 @@
+name: observatory
+services:
+  api:
+    image: ${COMPUTE_IMAGE:?required}
+    command: [api, -data, /data, -listen, '0.0.0.0:8787']
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - ${SNAPSHOT_DIR:?required}:/data:ro
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  web:
+    image: ${WEB_IMAGE:?required}
+    environment:
+      OBSERVATORY_API_URL: http://api:8787
+    ports:
+      - '127.0.0.1:${WEB_PORT:-3000}:3000'
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 8s
+      retries: 18

@@ -114,3 +114,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ./infra/docker/smoke.sh
+
+  release-web:
+    name: Production web image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f infra/release/web.Dockerfile -t observatory-web:ci .

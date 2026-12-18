@@ -1,0 +1,109 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full main commit SHA to deploy or redeploy (empty uses main)
+        required: false
+        type: string
+  workflow_run:
+    workflows: [Publish analytical snapshot, Roll back analytical snapshot]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: production-deployment
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    outputs:
+      revision: ${{ steps.resolve.outputs.revision }}
+      image: ${{ steps.resolve.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: resolve
+        env:
+          REQUESTED: ${{ inputs.revision }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          revision=${REQUESTED:-${RUN_SHA:-$GITHUB_SHA}}
+          [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid revision"; exit 1; }
+          git merge-base --is-ancestor "$revision" origin/main
+          successful=$(gh run list --workflow ci.yml --branch main --event push --commit "$revision" --status success --limit 1 --json databaseId --jq 'length')
+          [[ "$successful" == 1 ]] || { echo "A successful main CI run is required"; exit 1; }
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+  images:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+      - name: Publish release images
+        env:
+          IMAGE: ${{ needs.prepare.outputs.image }}
+          REVISION: ${{ needs.prepare.outputs.revision }}
+          REGISTRY_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -f infra/docker/Dockerfile -t "$IMAGE-compute:$REVISION" .
+          docker build -f infra/release/web.Dockerfile -t "$IMAGE-web:$REVISION" .
+          docker push "$IMAGE-compute:$REVISION"
+          docker push "$IMAGE-web:$REVISION"
+
+  deploy:
+    needs: [prepare, images]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+      - name: Restore verified analytical snapshot
+        env:
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python infra/release/snapshot_store.py restore release-data
+      - name: Deploy to production host
+        env:
+          SSH_TARGET: ${{ secrets.SSH_TARGET }}
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_HOST_KEYS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          REVISION: ${{ needs.prepare.outputs.revision }}
+          IMAGE: ${{ needs.prepare.outputs.image }}
+        run: |
+          set -euo pipefail
+          [[ "$SSH_TARGET" =~ ^[a-zA-Z0-9_-]+@[a-zA-Z0-9.-]+$ ]] || { echo "Invalid SSH target"; exit 1; }
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$SSH_HOST_KEYS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+          stage="observatory-stage-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          ssh -o BatchMode=yes "$SSH_TARGET" "mkdir -m 700 '$stage'"
+          scp -o BatchMode=yes infra/release/deploy.sh infra/release/compose.yaml "$SSH_TARGET:$stage/"
+          scp -o BatchMode=yes -r release-data "$SSH_TARGET:$stage/data"
+          ssh -o BatchMode=yes "$SSH_TARGET" "bash '$stage/deploy.sh' '$REVISION' '$IMAGE' \"\$HOME/$stage/data\""

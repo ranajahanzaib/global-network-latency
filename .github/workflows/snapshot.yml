@@ -1,0 +1,78 @@
+name: Publish analytical snapshot
+
+on:
+  schedule:
+    - cron: '35 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snapshot-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: snapshot-storage
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: analytics
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: research/uv.lock
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: uv sync --locked --project research
+      - name: Collect GeoCables daily aggregates
+        run: go run ./cmd/geocables-collect -dataset daily -out data
+      - name: Collect configured RIPE Atlas measurements
+        env:
+          PING_ID: ${{ vars.RIPE_PING_ID }}
+          TRACE_ID: ${{ vars.RIPE_TRACE_ID }}
+          PROBE_IDS: ${{ vars.RIPE_PROBE_IDS }}
+        run: |
+          set -euo pipefail
+          stop=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          start=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)
+          for kind in ping traceroute; do
+            if [[ "$kind" == ping ]]; then id=$PING_ID; else id=$TRACE_ID; fi
+            if [[ -z "$id" ]]; then
+              echo "No $kind measurement configured; skipping."
+              continue
+            fi
+            [[ "$id" =~ ^[0-9]+$ ]] || { echo "Invalid measurement ID"; exit 1; }
+            go run ./cmd/ripe-collect -kind "$kind" -measurement-id "$id"               -start "$start" -stop "$stop" -probe-ids "$PROBE_IDS" -out data
+          done
+      - name: Generate analytical reports
+        run: |
+          set -euo pipefail
+          mkdir -p data/analysis
+          shopt -s nullglob
+          daily=(data/normalized/geocables-latency-daily-*.csv)
+          [[ ${#daily[@]} == 1 ]] || { echo "Expected one daily snapshot"; exit 1; }
+          stamp=$(date -u +%Y%m%d)
+          cargo run --locked --release --manifest-path analytics/Cargo.toml --bin analyze -- "${daily[0]}" "data/analysis/$stamp.json"
+          uv run --locked --project research python research/inspect_snapshot.py "${daily[0]}" "data/analysis/duckdb-coverage-$stamp.json"
+          traces=(data/normalized/ripe-traceroute-*.jsonl)
+          if (( ${#traces[@]} )); then
+            cargo run --locked --release --manifest-path analytics/Cargo.toml --bin analyze_traceroutes -- "${traces[0]}" data/analysis/path-analysis.json
+          fi
+      - name: Publish verified snapshot
+        env:
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: python infra/release/snapshot_store.py publish data
