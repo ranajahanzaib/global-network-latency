@@ -77,6 +77,29 @@ func NewWithOptions(dataDir string, options Options) http.Handler {
 	mux.HandleFunc("GET /api/v1/paths", s.pathReport)
 	mux.HandleFunc("GET /api/v1/route-events", s.routeEvents)
 	mux.HandleFunc("GET /api/v1/exit-networks", s.exitNetworks)
+	mux.HandleFunc("GET /api/v1/paths/compare", s.comparePaths)
+	mux.HandleFunc("GET /api/v1/regions", s.regions)
+	mux.HandleFunc("GET /api/v1/probes", s.probes)
+	mux.HandleFunc("GET /api/v1/map/paths", s.mapPaths)
+	mux.HandleFunc("GET /api/v1/map/anomalies", s.mapAnomalies)
+	mux.HandleFunc("GET /api/v1/latency/matrix", func(w http.ResponseWriter, r *http.Request) { s.latencyAggregate(w, r, "latency/matrix", "", "") })
+	mux.HandleFunc("GET /api/v1/latency/distribution", func(w http.ResponseWriter, r *http.Request) { s.latencyAggregate(w, r, "latency/distribution", "", "") })
+	mux.HandleFunc("GET /api/v1/paths/{id}", s.pathDetail)
+	mux.HandleFunc("GET /api/v1/paths/{id}/{part}", s.pathDetail)
+	mux.HandleFunc("GET /api/v1/anomalies/{id}", s.anomalyDetail)
+	mux.HandleFunc("GET /api/v1/incidents/{id}", s.incidentDetail)
+	mux.HandleFunc("GET /api/v1/incidents/{id}/{part}", s.incidentDetail)
+	mux.HandleFunc("GET /api/v1/regions/{code}", s.regionDetail)
+	mux.HandleFunc("GET /api/v1/regions/{code}/{part}", s.regionDetail)
+	mux.HandleFunc("GET /api/v1/probes/{id}", s.probeDetail)
+	mux.HandleFunc("GET /api/v1/probes/{id}/{part}", s.probeDetail)
+	mux.HandleFunc("GET /api/v1/asns/{asn}", s.asnDetail)
+	mux.HandleFunc("GET /api/v1/compare/agreement", func(w http.ResponseWriter, r *http.Request) {
+		s.compareDetail(w, r, "compare/agreement", "day_over_day_direction_checks")
+	})
+	mux.HandleFunc("GET /api/v1/compare/matches", func(w http.ResponseWriter, r *http.Request) { s.compareDetail(w, r, "compare/matches", "comparisons") })
+	mux.HandleFunc("GET /api/v1/replay", s.replay)
+	mux.HandleFunc("GET /api/v1/exports", s.exports)
 	mux.HandleFunc("GET /api/v1/sources", s.sources)
 	mux.HandleFunc("GET /api/v1/data-quality", s.dataQuality)
 	mux.HandleFunc("GET /api/v1/pipeline/status", s.pipelineStatus)
@@ -85,7 +108,7 @@ func NewWithOptions(dataDir string, options Options) http.Handler {
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusNotFound, "not_found", "No API endpoint matches this path.")
 	})
-	return secureHandler(mux, options)
+	return secureHandler(validateResourceRequests(mux), options)
 }
 
 func (s *Server) health(w http.ResponseWriter, r *http.Request) {
@@ -405,6 +428,44 @@ func paginate(r *http.Request, source []any, dateField string) (map[string]any, 
 	if sortOrder != "date_asc" && sortOrder != "date_desc" {
 		return nil, http.StatusBadRequest, &apiError{Code: "invalid_sort", Message: "sort must be date_asc or date_desc"}
 	}
+	queryFilters := map[string]string{}
+	for _, key := range []string{"probe_id", "target_country", "target", "classification", "state"} {
+		if value := query.Get(key); value != "" {
+			if len(value) > 512 || key == "target_country" && !isCountryCode(value) {
+				return nil, 400, &apiError{"invalid_filter", "Invalid source filter."}
+			}
+			queryFilters[key] = value
+		}
+	}
+	if len(queryFilters) > 0 {
+		filtered := make([]any, 0, len(source))
+		for _, item := range source {
+			row := object(item)
+			matches := true
+			for key, value := range queryFilters {
+				actual := stringValue(row[key])
+				if key == "probe_id" && actual == "" {
+					if n, ok := row[key].(float64); ok {
+						actual = strconv.FormatFloat(n, 'f', -1, 64)
+					}
+					if actual == "" {
+						parts := strings.Split(stringValue(row["path_id"]), "|")
+						if len(parts) > 2 && parts[0] == "ripe-atlas" {
+							actual = parts[2]
+						}
+					}
+				}
+				if actual != value {
+					matches = false
+					break
+				}
+			}
+			if matches {
+				filtered = append(filtered, item)
+			}
+		}
+		source = filtered
+	}
 	var latest time.Time
 	for _, item := range source {
 		if date, ok := observationDate(stringValue(object(item)[dateField])); ok && date.After(latest) {
@@ -479,7 +540,7 @@ func writeJSON(w http.ResponseWriter, r *http.Request, status int, value any) {
 		body = []byte(`{"error":{"code":"serialization_error","message":"The response could not be encoded."}}`)
 		status = http.StatusInternalServerError
 	}
-	name := contracts.ResponseContract(r.URL.Path, status)
+	name := contracts.ResponseContract(r.URL.EscapedPath(), status)
 	if name == "" || contracts.Validate(name, body) != nil {
 		slog.Error("API response failed contract validation", "contract", name)
 		body = []byte(`{"error":{"code":"contract_violation","message":"The response could not be validated."}}`)

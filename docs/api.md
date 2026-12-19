@@ -50,4 +50,23 @@ The latency endpoints read a normalized GeoCables daily CSV snapshot and reject 
 - `GET /api/v1/methodology`
 - `GET /api/v1/research/evaluation`
 
-The API reports summaries and precomputed evidence, not live measurements. Additional endpoints in the broader application plan remain unimplemented.
+The API reports summaries and precomputed evidence, not live measurements.
+
+## Resource routes
+
+The remaining routes return a resource name, evidence items and a summary in the standard response envelope. Path history and topology use the path-analysis signature report. Traceroutes additionally require the normalized source file named by that report. Missing artifacts return 503 and unknown identifiers return 404.
+
+- `/map/paths`, `/map/anomalies`
+- `/latency/matrix`, `/latency/distribution`
+- `/paths/{id}`, `/paths/{id}/history`, `/paths/{id}/traceroutes`, `/paths/{id}/changes`, `/paths/{id}/topology`
+- `/paths/compare?left=...&right=...`
+- `/anomalies/{id}`, `/incidents/{id}`, `/incidents/{id}/evidence`, `/incidents/{id}/recovery`, `/incidents/{id}/history`
+- `/regions`, `/regions/{code}`, `/regions/{code}/coverage`, `/regions/{code}/latency`, `/regions/{code}/anomalies`, `/regions/{code}/incidents`
+- `/exit-networks`, `/asns/{asn}`
+- `/compare/agreement`, `/compare/matches`, `/replay`
+- `/probes`, `/probes/{id}`, `/probes/{id}/latency`, `/probes/{id}/paths`, `/probes/{id}/exit-networks`
+- `/exports?resource=anomalies&format=csv`
+
+All paths above are relative to `/api/v1`. Resource lists support bounded pagination and UTC date filters where dates apply. Directories support pagination without date filters. Resource lists also accept source filters `probe_id`, `target_country`, `target`, `classification` and `state` where those fields exist. Exports accept anomalies, incidents, path_changes and exit_networks, with JSON or CSV output. CSV contains snapshot identity, UTC date and the source evidence as JSON. CSV responses provide `X-Next-Cursor` when another page exists. The same cursor can be used with either format.
+
+The probe directory identifies GeoCables probes and prefixes Atlas probe identifiers with `ripe-atlas:`. Atlas latency uses the latest normalized ping snapshot and supports median, p90 and minimum RTT. Regions represent source measurement countries. Latency distributions summarize published daily aggregates, and map paths do not imply physical cable locations. Replay identifies unavailable optional sources in its summary. ASN shares describe observed traces at measurement points.

@@ -208,6 +208,17 @@ export type ApiSources = ApiEnvelope & {
   data: ApiSource[];
   [k: string]: unknown;
 };
+export type ApiResource = ApiEnvelope & {
+  data: {
+    resource: string;
+    items: {}[];
+    summary: {};
+    pagination?: {};
+    filters?: {};
+    [k: string]: unknown;
+  };
+  [k: string]: unknown;
+};
 
 export interface ObservatoryContracts {
   MeasurementSource: MeasurementSource;
@@ -274,6 +285,7 @@ export interface ObservatoryContracts {
   ApiMapCoverage: ApiMapCoverage;
   ApiSource: ApiSource;
   ApiSources: ApiSources;
+  ApiResource: ApiResource;
 }
 export interface MeasurementSource {
   id: string;
@@ -729,3 +741,4 @@ export interface ContractValidation {
 export declare function validateContract(name: keyof ObservatoryContracts, value: unknown): ContractValidation;
 export declare function parseApiResponse<T = unknown>(endpoint: string, value: unknown): ApiEnvelope & { data: T };
 export declare const endpoints: Readonly<Record<string, string>>;
+export declare function resolveEndpoint(endpoint: string): string | undefined;

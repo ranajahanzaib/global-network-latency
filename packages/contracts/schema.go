@@ -37,7 +37,33 @@ func ResponseContract(path string, status int) string {
 	if !strings.HasPrefix(path, "/api/v1/") {
 		return ""
 	}
-	return endpoints[strings.TrimPrefix(path, "/api/v1/")]
+	route := strings.TrimPrefix(path, "/api/v1/")
+	if name := endpoints[route]; name != "" {
+		return name
+	}
+	parts := strings.Split(route, "/")
+	for pattern, name := range endpoints {
+		template := strings.Split(pattern, "/")
+		if len(template) != len(parts) {
+			continue
+		}
+		matches := true
+		for i, segment := range template {
+			if strings.HasPrefix(segment, "{") && strings.HasSuffix(segment, "}") {
+				if parts[i] == "" || len(parts[i]) > 512 {
+					matches = false
+					break
+				}
+			} else if segment != parts[i] {
+				matches = false
+				break
+			}
+		}
+		if matches {
+			return name
+		}
+	}
+	return ""
 }
 
 var (

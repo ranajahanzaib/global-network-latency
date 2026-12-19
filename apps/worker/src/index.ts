@@ -1,5 +1,5 @@
 import {
-  computeHeaders, computeURL, endpoints, now, object, processJob, readJSON,
+  computeHeaders, computeURL, endpoints, now, object, processJob, readJSON, resolveRoute,
   stages, validId, validateParameters,
 } from "./pipeline";
 import type { Job, RuntimeEnv } from "./pipeline";
@@ -22,7 +22,7 @@ async function authorized(request: Request, env: RuntimeEnv): Promise<boolean> {
 }
 function validateQuery(url: URL): void {
   const allowed = new Set(["dataset", "probe_id", "target_country", "target", "metric",
-    "date_from", "date_to", "limit", "cursor", "sort"]);
+    "date_from", "date_to", "limit", "cursor", "sort", "resource", "format", "left", "right", "classification", "state"]);
   for (const [key, value] of url.searchParams) {
     if (!allowed.has(key) || url.searchParams.getAll(key).length !== 1 || value.length > 512) throw new Error();
     if (key === "limit" && (!/^\d+$/.test(value) || +value < 1 || +value > 1000)) throw new Error();
@@ -31,10 +31,10 @@ function validateQuery(url: URL): void {
          new Date(value).toISOString().slice(0, 10) !== value)) throw new Error();
     if (key === "target_country" && !/^[A-Z]{2}$/.test(value)) throw new Error();
     if (key === "metric" && !["median", "p90", "minimum", "hops"].includes(value)) throw new Error();
-    if (key === "sort" && !["asc", "desc"].includes(value)) throw new Error();
+    if (key === "sort" && !["date_asc", "date_desc"].includes(value)) throw new Error();
   }
   const from = url.searchParams.get("date_from"), to = url.searchParams.get("date_to");
-  if (from && to && (Date.parse(to) < Date.parse(from) || Date.parse(to) - Date.parse(from) > 366 * 86400000)) throw new Error();
+  if (from && to && (Date.parse(to) < Date.parse(from) || Date.parse(to) - Date.parse(from) > 365 * 86400000)) throw new Error();
 }
 async function admin(request: Request, env: RuntimeEnv, url: URL): Promise<Response> {
   if (!await authorized(request, env)) return error(401, "unauthorized");
@@ -77,7 +77,8 @@ async function admin(request: Request, env: RuntimeEnv, url: URL): Promise<Respo
 async function gateway(request: Request, env: RuntimeEnv, ctx: ExecutionContext, url: URL): Promise<Response> {
   if (request.method !== "GET") return error(405, "method_not_allowed");
   const endpoint = url.pathname.slice("/api/v1/".length);
-  if (!endpoints.has(endpoint)) return error(404, "not_found");
+  const route = resolveRoute(endpoint);
+  if (!route) return error(404, "not_found");
   try { validateQuery(url); } catch { return error(400, "invalid_query"); }
   const dataset = url.searchParams.get("dataset") ?? "geocables-daily";
   url.searchParams.delete("dataset");
@@ -87,7 +88,7 @@ async function gateway(request: Request, env: RuntimeEnv, ctx: ExecutionContext,
   if (!active) return error(503, "snapshot_unavailable");
   const manifest = JSON.parse(active.manifest_json) as { artifacts: Record<string, string> };
   const key = manifest.artifacts[endpoint];
-  if (!url.search && key) {
+  if (!url.search && key && endpoints.has(endpoint)) {
     const cacheURL = new URL(request.url);
     cacheURL.pathname = `/cache/${active.id}/${endpoint}`;
     cacheURL.search = "";
@@ -112,7 +113,9 @@ async function gateway(request: Request, env: RuntimeEnv, ctx: ExecutionContext,
   headers.set("X-Observatory-Snapshot", active.id);
   const response = await fetch(upstream, { headers, redirect: "manual", signal: AbortSignal.timeout(30000) });
   return new Response(response.body, { status: response.status, headers: {
-    "Content-Type": "application/json", "Cache-Control": "no-store", "X-Snapshot-Id": active.id,
+    "Content-Type": response.headers.get("Content-Type") ?? "application/json", "Cache-Control": "no-store", "X-Snapshot-Id": active.id,
+    ...(response.headers.has("Content-Disposition") ? { "Content-Disposition": response.headers.get("Content-Disposition")! } : {}),
+    ...(response.headers.has("X-Next-Cursor") ? { "X-Next-Cursor": response.headers.get("X-Next-Cursor")! } : {}),
   } });
 }
 export default {
