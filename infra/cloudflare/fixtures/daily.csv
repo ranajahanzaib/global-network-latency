@@ -1,0 +1,2 @@
+observation_date,probe_city,target_city,target_country,samples,rtt_median_ms,rtt_p90_ms,rtt_min_ms,hops_avg,probe_country,probe_id,target_recheck
+2026-01-01,Example,Example target,DE,10,20,25,15,4,US,fixture-probe,no

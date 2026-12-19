@@ -80,3 +80,8 @@ __pycache__/
 *.py[cod]
 
 PLAN.md
+
+# Local Worker state and credentials
+.wrangler/
+.dev.vars*
+!.dev.vars.example

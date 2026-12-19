@@ -1,0 +1,16 @@
+{
+  "name": "@observatory/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config ../../infra/cloudflare/wrangler.jsonc",
+    "typecheck": "tsc --noEmit",
+    "bindings": "wrangler types --config ../../infra/cloudflare/wrangler.jsonc --include-runtime=false --include-main-module=false --strict-vars=false src/bindings.d.ts",
+    "deploy": "wrangler deploy --config ../../infra/cloudflare/wrangler.jsonc"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.176.0"
+  }
+}
