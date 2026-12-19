@@ -30,3 +30,16 @@ and date ranges vary by mirror and are checked against the source manifest.
 To normalize an existing raw CSV without downloading it, use
 `make backfill DATASET=daily INPUT=data/raw/snapshot.csv`. See
 [ingestion](ingestion.md) for source coverage and archive limits.
+
+## Workspace pages
+
+The navigation includes country coverage, observed paths, route changes,
+anomaly candidates, incidents, exit networks, source comparison, replay,
+probes, data quality, methodology and browser preferences. Detail links open
+the corresponding evidence or country coverage. Pages read local artifacts by
+default or use the Go API when `OBSERVATORY_API_URL` is configured.
+
+The exit network view reads `data/analysis/exit-networks.json`, produced by
+the [exit network analyzer](exit-networks.md). Path views require
+`data/analysis/path-analysis.json`. Missing reports are displayed as
+unavailable. Country coverage does not establish probe coordinates.

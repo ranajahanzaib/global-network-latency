@@ -3,6 +3,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Activity,
+  Map as MapIcon, Network, Waypoints, TriangleAlert, RadioTower, Globe,
+  Workflow, GitCompare, Play, Radar, ListChecks, BookOpen, Settings, Menu,
   ChevronLeft,
   ChevronRight,
   Clock3,
@@ -15,7 +17,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { applyPreferences, usePreferences } from "@/components/workspace/preferences";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Tooltip } from "@/components/ui/tooltip";
@@ -24,6 +27,19 @@ import { useWorkspaceStore } from "@/state/workspace";
 const sections = [
   { label: "Overview", href: "/", icon: LayoutDashboard },
   { label: "Latency Explorer", href: "/latency", icon: Gauge },
+  { label: "Global map", href: "/map", icon: MapIcon },
+  { label: "Path explorer", href: "/paths", icon: Network },
+  { label: "Route changes", href: "/route-changes", icon: Waypoints },
+  { label: "Anomalies", href: "/anomalies", icon: TriangleAlert },
+  { label: "Incidents", href: "/incidents", icon: RadioTower },
+  { label: "Regions", href: "/regions", icon: Globe },
+  { label: "Exit networks", href: "/exit-networks", icon: Workflow },
+  { label: "Source comparison", href: "/compare", icon: GitCompare },
+  { label: "Replay", href: "/replay", icon: Play },
+  { label: "Probes", href: "/probes", icon: Radar },
+  { label: "Data quality", href: "/data-quality", icon: ListChecks },
+  { label: "Methodology", href: "/methodology", icon: BookOpen },
+  { label: "Settings", href: "/settings", icon: Settings },
   { label: "Data sources", href: "/#data-status", icon: Database },
 ];
 
@@ -46,6 +62,9 @@ export function WorkspaceShell({
       }),
   );
   const [inspectionOpen, setInspectionOpen] = useState(false);
+  const preferences = usePreferences();
+  useEffect(() => { applyPreferences(preferences); }, [preferences]);
+  const destination = (href: string) => href === "/latency" ? `/latency?metric=${preferences.metric}` : href;
   const collapsed = useWorkspaceStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useWorkspaceStore((state) => state.toggleSidebar);
 
@@ -62,14 +81,13 @@ export function WorkspaceShell({
           <div className="nav-label">WORKSPACE</div>
           <nav aria-label="Main navigation">
             {sections.map(({ label, href, icon: Icon }) => {
-              const active =
-                (href === "/" && pathname === "/") ||
-                (href === "/latency" && pathname.startsWith("/latency"));
+              const active = href === "/" ? pathname === "/" : !href.includes("#") &&
+                (pathname === href || pathname.startsWith(href + "/"));
               const link = (
                 <Link
                   key={href}
                   className={`nav-item${active ? " selected" : ""}`}
-                  href={href}
+                  href={destination(href)}
                   aria-label={label}
                   aria-current={active ? "page" : undefined}
                   title={collapsed ? label : undefined}
@@ -115,6 +133,13 @@ export function WorkspaceShell({
         <section className="main-area">
           <header className="topbar">
             <div className="toolbar-start">
+              <details className="mobile-workspace-menu">
+                <summary aria-label="Workspace navigation"><Menu size={19} /></summary>
+                <nav aria-label="Mobile workspace navigation">{sections.map(({ label, href, icon: Icon }) =>
+                  <Link key={href} href={destination(href)} aria-current={pathname === href ? "page" : undefined}>
+                    <Icon size={16} aria-hidden="true" />{label}
+                  </Link>)}</nav>
+              </details>
               <Button
                 className="toolbar-icon"
                 variant="quiet"

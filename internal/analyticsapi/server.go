@@ -76,6 +76,7 @@ func NewWithOptions(dataDir string, options Options) http.Handler {
 	mux.HandleFunc("GET /api/v1/paths/changes", s.pathChanges)
 	mux.HandleFunc("GET /api/v1/paths", s.pathReport)
 	mux.HandleFunc("GET /api/v1/route-events", s.routeEvents)
+	mux.HandleFunc("GET /api/v1/exit-networks", s.exitNetworks)
 	mux.HandleFunc("GET /api/v1/sources", s.sources)
 	mux.HandleFunc("GET /api/v1/data-quality", s.dataQuality)
 	mux.HandleFunc("GET /api/v1/pipeline/status", s.pipelineStatus)
@@ -203,6 +204,20 @@ func (s *Server) routeEvents(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, r, http.StatusOK, envelope{Data: page, SnapshotID: strings.TrimSuffix(filepath.Base(path), ".jsonl"), Sources: []string{"GeoCables"}, SampleCount: intPointer(len(items)), Warnings: []string{"Route events are upstream source reports and are not independently verified findings."}})
+}
+
+func (s *Server) exitNetworks(w http.ResponseWriter, r *http.Request) {
+	value, err := readJSONFile(filepath.Join(s.dataDir, "analysis", "exit-networks.json"))
+	if err != nil {
+		writeError(w, r, http.StatusServiceUnavailable, "report_unavailable", "No exit-network analysis report is available.")
+		return
+	}
+	report := object(value)
+	if _, ok := report["probe_days"].([]any); !ok {
+		writeError(w, r, http.StatusServiceUnavailable, "invalid_report", "The exit-network report is invalid.")
+		return
+	}
+	writeJSON(w, r, http.StatusOK, envelope{Data: report, SnapshotID: stringValue(report["normalized_sha256"]), Sources: []string{"GeoCables"}, Warnings: []string{"Shares describe observed traces at measurement points, not country-wide market shares."}})
 }
 
 func (s *Server) sources(w http.ResponseWriter, r *http.Request) {

@@ -15,7 +15,7 @@ export type StageResult = {
 export type RuntimeEnv = Env & { ADMIN_TOKEN?: string; COMPUTE_TOKEN?: string };
 export const endpoints = new Set([
   "overview", "latency", "latency/options", "anomalies", "incidents",
-  "paths/changes", "route-events", "coverage", "map/coverage",
+  "paths/changes", "route-events", "exit-networks", "coverage", "map/coverage",
   "compare/sources", "paths", "sources", "data-quality", "pipeline/status",
   "methodology", "research/evaluation",
 ]);
