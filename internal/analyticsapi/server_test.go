@@ -160,3 +160,20 @@ func TestLatencyQueryFiltersAndAggregatesDailyPaths(t *testing.T) {
 		t.Fatalf("expected metric validation error, got %d %s", bad.Code, bad.Body.String())
 	}
 }
+
+func TestExitNetworksReport(t *testing.T) {
+	root := t.TempDir()
+	handler := New(root)
+	request := httptest.NewRequest(http.MethodGet, "/api/v1/exit-networks", nil)
+	response := httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusServiceUnavailable {
+		t.Fatalf("missing report: got %d", response.Code)
+	}
+	writeFixture(t, root, "exit-networks.json", `{"schema_version":1,"source_attribution":"GeoCables","source_file":"fixture","normalized_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","source_manifest":null,"share_basis":"observed trace counts","probe_days":[{"probe_id":"p1","date":"2026-12-01","composition":{"observed_traces":10}}],"country_days":[],"daily_changes":[],"country_daily_changes":[],"range_comparison":null}`)
+	response = httptest.NewRecorder()
+	handler.ServeHTTP(response, request)
+	if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), `"snapshot_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"`) {
+		t.Fatalf("report: %d %s", response.Code, response.Body.String())
+	}
+}

@@ -151,6 +151,9 @@
     "RustAdvancedReport": {
       "$ref": "#/definitions/RustAdvancedReport"
     },
+    "ApiExitNetworks": {
+      "$ref": "#/definitions/ApiExitNetworks"
+    },
     "ApiPaths": {
       "$ref": "#/definitions/ApiPaths"
     },
@@ -244,6 +247,7 @@
     "RustEvidenceScore",
     "RustSignal",
     "RustAdvancedReport",
+    "ApiExitNetworks",
     "ApiPaths",
     "ApiCoverage",
     "ApiComparison",
@@ -3382,6 +3386,25 @@
         "clusters"
       ],
       "additionalProperties": true
+    },
+    "ApiExitNetworks": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "$ref": "#/definitions/RustExitReport"
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
     },
     "ApiPaths": {
       "allOf": [

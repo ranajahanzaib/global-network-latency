@@ -10,6 +10,7 @@
   "map/coverage": "ApiMapCoverage",
   "compare/sources": "ApiComparison",
   "paths": "ApiPaths",
+  "exit-networks": "ApiExitNetworks",
   "sources": "ApiSources",
   "data-quality": "ApiQuality",
   "pipeline/status": "ApiPipelineStatus",

@@ -91,6 +91,10 @@ export type ApiPipelineStatus = ApiEnvelope & {
   }[];
   [k: string]: unknown;
 };
+export type ApiExitNetworks = ApiEnvelope & {
+  data: RustExitReport;
+  [k: string]: unknown;
+};
 export type ApiPaths = ApiEnvelope & {
   data: RustPathReport;
   [k: string]: unknown;
@@ -255,6 +259,7 @@ export interface ObservatoryContracts {
   RustEvidenceScore: RustEvidenceScore;
   RustSignal: RustSignal;
   RustAdvancedReport: RustAdvancedReport;
+  ApiExitNetworks: ApiExitNetworks;
   ApiPaths: ApiPaths;
   ApiCoverage: ApiCoverage;
   ApiComparison: ApiComparison;
