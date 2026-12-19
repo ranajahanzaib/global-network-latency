@@ -2,7 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const schema = require("../schema.json");
 const fixtures = require("./fixtures/canonical.json");
-const { validateContract, parseApiResponse, endpoints } = require("../index.cjs");
+const { validateContract, parseApiResponse, endpoints, resolveEndpoint } = require("../index.cjs");
 
 test("all canonical entities validate and reject incomplete or unknown fields", () => {
   assert.equal(Object.keys(fixtures).length, 22);
@@ -34,4 +34,14 @@ test("every endpoint resolves to a generated contract and rejects invalid respon
   assert.throws(() => parseApiResponse("map/coverage", { data: [{ country_code: "DE", measurement_points: -1, observations: 1 }] }));
   assert.deepEqual(parseApiResponse("map/coverage", { data: [{ country_code: null, measurement_points: 1, observations: 2 }] }).data.length, 1);
   assert.throws(() => parseApiResponse("missing", { data: [] }));
+});
+
+test("resource routes resolve templates and validate their response", () => {
+  assert.equal(resolveEndpoint("paths/changes"), "paths/changes");
+  assert.equal(resolveEndpoint("paths/ripe-atlas%7C1/history?limit=2"), "paths/{id}/history");
+  assert.equal(resolveEndpoint("incidents/abc/recovery"), "incidents/{id}/recovery");
+  assert.equal(resolveEndpoint("paths/a/unknown"), undefined);
+  const response = { data: { resource: "path/history", items: [], summary: {} } };
+  assert.deepEqual(parseApiResponse("paths/abc/history", response), response);
+  assert.throws(() => parseApiResponse("paths/abc/history", { data: { items: [] } }));
 });

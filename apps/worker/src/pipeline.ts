@@ -1,3 +1,4 @@
+import contractEndpoints from "../../../packages/contracts/endpoints.json";
 export const stages = [
   "source-ingestion", "normalization", "metadata-enrichment",
   "analytics-processing", "incident-reconciliation", "artifact-publication",
@@ -19,6 +20,16 @@ export const endpoints = new Set([
   "compare/sources", "paths", "sources", "data-quality", "pipeline/status",
   "methodology", "research/evaluation",
 ]);
+export function resolveRoute(route: string): string | undefined {
+  if (Object.hasOwn(contractEndpoints, route)) return route;
+  const parts = route.split("/");
+  return Object.keys(contractEndpoints).find(pattern => {
+    const template = pattern.split("/");
+    return template.length === parts.length && template.every((segment, i) =>
+      segment.startsWith("{") && segment.endsWith("}")
+        ? parts[i].length > 0 && parts[i].length <= 1536 : segment === parts[i]);
+  });
+}
 export const validId = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
 export const now = () => new Date().toISOString();
 export function object(value: unknown): value is Record<string, unknown> {

@@ -19,6 +19,7 @@ export interface ContractValidation {
 export declare function validateContract(name: keyof ObservatoryContracts, value: unknown): ContractValidation;
 export declare function parseApiResponse<T = unknown>(endpoint: string, value: unknown): ApiEnvelope & { data: T };
 export declare const endpoints: Readonly<Record<string, string>>;
+export declare function resolveEndpoint(endpoint: string): string | undefined;
 `;
   const ajv = new Ajv({ allErrors: true, strict: true, code: { source: true } });
   addFormats(ajv);

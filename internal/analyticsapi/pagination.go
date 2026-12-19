@@ -47,6 +47,9 @@ func boundedRange(query url.Values, latest time.Time) (time.Time, time.Time, *ap
 func cursorScope(r *http.Request) string {
 	query := r.URL.Query()
 	query.Del("cursor")
+	if r.URL.Path == "/api/v1/exports" {
+		query.Del("format")
+	}
 	return r.URL.Path + "?" + query.Encode()
 }
 

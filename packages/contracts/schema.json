@@ -195,6 +195,9 @@
     },
     "ApiSources": {
       "$ref": "#/definitions/ApiSources"
+    },
+    "ApiResource": {
+      "$ref": "#/definitions/ApiResource"
     }
   },
   "required": [
@@ -261,7 +264,8 @@
     "ApiCountryCoverage",
     "ApiMapCoverage",
     "ApiSource",
-    "ApiSources"
+    "ApiSources",
+    "ApiResource"
   ],
   "additionalProperties": false,
   "definitions": {
@@ -3977,6 +3981,52 @@
               "items": {
                 "$ref": "#/definitions/ApiSource"
               }
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
+    "ApiResource": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/ApiEnvelope"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "resource": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "summary": {
+                  "type": "object"
+                },
+                "pagination": {
+                  "type": "object"
+                },
+                "filters": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "resource",
+                "items",
+                "summary"
+              ],
+              "additionalProperties": true
             }
           },
           "required": [

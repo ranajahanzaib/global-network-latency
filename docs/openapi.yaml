@@ -206,6 +206,626 @@ paths:
         "200":
           { description: Synthetic injection results and evaluation caveats }
         "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/map/paths:
+    get:
+      summary: "Observed Atlas trace signatures without inferred physical routes"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/map/anomalies:
+    get:
+      summary: "Daily anomaly candidates with stable identifiers"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/latency/matrix:
+    get:
+      summary: "Daily aggregate metrics grouped by source and destination country"
+      parameters:
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { in: query, name: metric, schema: { type: string, enum: [median, p90, minimum, hops] } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/latency/distribution:
+    get:
+      summary: "Distribution of observed daily aggregate metrics"
+      parameters:
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { in: query, name: metric, schema: { type: string, enum: [median, p90, minimum, hops] } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/{id}:
+    get:
+      summary: "Retrieve paths/{id} evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/{id}/traces:
+    get:
+      summary: "Retrieve paths/{id}/traces evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/{id}/changes:
+    get:
+      summary: "Adjacent trace change candidates"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/{id}/topology:
+    get:
+      summary: "Retrieve paths/{id}/topology evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/anomalies/{id}:
+    get:
+      summary: "Retrieve anomalies/{id} evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/incidents/{id}:
+    get:
+      summary: "Retrieve incidents/{id} evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/incidents/{id}/evidence:
+    get:
+      summary: "Retrieve incidents/{id}/evidence evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/incidents/{id}/history:
+    get:
+      summary: "Retrieve incidents/{id}/history evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/regions/{code}:
+    get:
+      summary: "Retrieve regions/{code} evidence"
+      parameters:
+        - { in: path, name: code, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/regions/{code}/latency:
+    get:
+      summary: "Retrieve regions/{code}/latency evidence"
+      parameters:
+        - { in: path, name: code, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { in: query, name: metric, schema: { type: string, enum: [median, p90, minimum, hops] } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/regions/{code}/anomalies:
+    get:
+      summary: "Retrieve regions/{code}/anomalies evidence"
+      parameters:
+        - { in: path, name: code, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/regions/{code}/incidents:
+    get:
+      summary: "Retrieve regions/{code}/incidents evidence"
+      parameters:
+        - { in: path, name: code, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/regions/{code}/coverage:
+    get:
+      summary: "Retrieve regions/{code}/coverage evidence"
+      parameters:
+        - { in: path, name: code, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/asns/{asn}:
+    get:
+      summary: "Observed exit-network evidence for an ASN"
+      parameters:
+        - { in: path, name: asn, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/compare/agreement:
+    get:
+      summary: "Day-over-day source direction agreement"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/compare/matches:
+    get:
+      summary: "Country and day source comparison cohorts"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/replay:
+    get:
+      summary: "Chronological candidate, incident and route evidence"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/probes/{id}:
+    get:
+      summary: "Retrieve probes/{id} evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/probes/{id}/latency:
+    get:
+      summary: "Retrieve probes/{id}/latency evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { in: query, name: metric, schema: { type: string, enum: [median, p90, minimum, hops] } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/probes/{id}/paths:
+    get:
+      summary: "Retrieve probes/{id}/paths evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/probes/{id}/exit-networks:
+    get:
+      summary: "Retrieve probes/{id}/exit-networks evidence"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/exports:
+    get:
+      summary: "Export a bounded page as JSON or CSV"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+        - { in: query, name: resource, required: true, schema: { type: string, enum: [anomalies, incidents, path_changes, exit_networks] } }
+        - { in: query, name: format, schema: { type: string, enum: [json, csv] } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+            text/csv:
+              schema: { type: string }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/{id}/history:
+    get:
+      summary: "Observed trace signature history"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/{id}/traceroutes:
+    get:
+      summary: "Normalized traceroutes from the analysis source file"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+        - { $ref: "#/components/parameters/DateFrom" }
+        - { $ref: "#/components/parameters/DateTo" }
+        - { $ref: "#/components/parameters/Sort" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/paths/compare:
+    get:
+      summary: "Compare the latest observed signatures of two paths"
+      parameters:
+        - { in: query, name: left, required: true, schema: { type: string, maxLength: 512 } }
+        - { in: query, name: right, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/incidents/{id}/recovery:
+    get:
+      summary: "Recovery evidence and lifecycle history"
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/regions:
+    get:
+      summary: "Source country coverage directory"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/probes:
+    get:
+      summary: "GeoCables measurement point directory"
+      parameters:
+        - { $ref: "#/components/parameters/Limit" }
+        - { $ref: "#/components/parameters/Cursor" }
+      responses:
+        "200":
+          description: Snapshot evidence and metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResourceEnvelope" }
+        "304": { description: Representation matches If-None-Match }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { description: Resource not found }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
+  /api/v1/exit-networks:
+    get:
+      summary: Retrieve observed measurement-point exit-network reports
+      responses:
+        "200": { description: Exit-network report with source attribution }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/Unavailable" }
 components:
   securitySchemes:
     bearerAuth:
@@ -266,6 +886,20 @@ components:
         application/json:
           schema: { $ref: "#/components/schemas/Error" }
   schemas:
+    ResourceEnvelope:
+      allOf:
+      - { $ref: "#/components/schemas/Envelope" }
+      - type: object
+        properties:
+          data:
+            type: object
+            required: [resource, items, summary]
+            properties:
+              resource: { type: string }
+              items: { type: array, items: { type: object, additionalProperties: true } }
+              summary: { type: object, additionalProperties: true }
+              pagination: { type: object, additionalProperties: true }
+              filters: { type: object, additionalProperties: true }
     Envelope:
       type: object
       required: [data]
