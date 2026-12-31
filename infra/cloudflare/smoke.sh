@@ -19,6 +19,13 @@ config=../../infra/cloudflare/wrangler.jsonc
 "$wrangler" r2 object put observatory-artifacts/fixtures/daily.csv --config "$config" --local --persist-to "$state" --file ../../infra/cloudflare/fixtures/daily.csv > "$state/seed.log" 2>&1
 "$wrangler" dev --config ../../infra/cloudflare/wrangler.compute.local.jsonc --local --persist-to "$state" --port 8788 --inspector-port 9230 > "$state/compute.log" 2>&1 &
 compute_pid=$!
+compute_ready=0
+for attempt in $(seq 1 60); do
+  if ! kill -0 "$compute_pid" 2>/dev/null; then cat "$state/compute.log" >&2; exit 1; fi
+  if curl -s -o /dev/null http://127.0.0.1:8788/; then compute_ready=1; break; fi
+  sleep 1
+done
+if [[ "$compute_ready" != 1 ]]; then cat "$state/compute.log" >&2; exit 1; fi
 "$wrangler" dev --config "$config" --local --persist-to "$state" --port 8787 --inspector-port 9231 \
   --var ENVIRONMENT:local --var COMPUTE_URL:http://127.0.0.1:8788 \
   --var ADMIN_TOKEN:local-admin-token --var COMPUTE_TOKEN:local-compute-token > "$state/gateway.log" 2>&1 &
